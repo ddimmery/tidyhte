@@ -5,7 +5,8 @@ on:
   pull_request:
     branches: [main, master]
   schedule:
-    - cron: "0 4 * * *"
+    # Every third day of the month (1st, 4th, ..., 28th, 31st) at 04:00 UTC.
+    - cron: "0 4 */3 * *"
 
 jobs:
   R-CMD-check:
