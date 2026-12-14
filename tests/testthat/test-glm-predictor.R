@@ -48,12 +48,22 @@ test_that("GLMPredictor returns the covariate as x for a single feature", {
 })
 
 test_that("GLMPredictor zero-fills features missing at prediction time", {
+  # `Model_data` builds the design matrix per data set, so a character column
+  # only gets dummies for the values present. Here `g` is the first categorical
+  # column (full dummy coding), so the held-out rows without "a" lack the `ga`
+  # column entirely; zero-filling it gives the same predictions as the full data.
+  chr_df <- dplyr::mutate(df, g = c("a", "b", "c")[as.integer(x3) %% 3 + 1])
   pred <- predictor_factory(GLM_cfg$new())
-  pred$fit(Model_data$new(df, y, x1, x2, x3))
-  newdata <- Model_data$new(dplyr::filter(df, x3 == "1"), y, x1, x2, x3)
+  pred$fit(Model_data$new(chr_df, y, x1, x2, g))
+  full <- pred$predict(Model_data$new(chr_df, y, x1, x2, g))
+
+  keep <- chr_df$g != "a"
+  newdata <- Model_data$new(chr_df[keep, ], y, x1, x2, g)
+  expect_false("ga" %in% colnames(newdata$features))
+  expect_true("ga" %in% pred$model_features)
   expect_no_warning(o <- pred$predict(newdata))
-  checkmate::expect_data_frame(o, nrows = sum(df$x3 == "1"))
-  expect_false(any(is.na(o$estimate)))
+  checkmate::expect_data_frame(o, nrows = sum(keep))
+  expect_equal(o$estimate, full$estimate[keep])
 })
 
 test_that("GLMPredictor respects a binomial family with non-integer weights", {
