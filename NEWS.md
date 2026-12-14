@@ -9,11 +9,15 @@
   when `SuperLearner` is not installed. Because a GLM is far less flexible than an ensemble, a
   warning is emitted both when the fallback happens and whenever nuisance models are fit with a
   `GLM_cfg`. Adding an `SL.*` learner with `add_*_model()` upgrades a `GLM_cfg` to an ensemble.
-* `add_vimp()` now honours its `linear_only` argument (previously it was silently ignored).
+* `add_vimp()` now honours its `linear_only` argument (previously it was silently ignored). With
+  the default `linear_only = FALSE` it now errors immediately if the effect model is not a
+  `SuperLearner` ensemble, rather than failing in `estimate_QoI()` after all models are fit.
+* When `vimp` (or `quadprog`) is not installed, `basic_config()` requests linear-only variable
+  importance and warns about it.
 * `add_effect_model()` now upgrades a non-ensemble effect model to an `SLEnsemble_cfg`, matching
   `add_propensity_score_model()` and `add_outcome_model()`.
 * Diagnostics that cannot be computed (`SL_risk`/`SL_coefs` on non-`SuperLearner` models, `AUC` on
-  non-binary labels or without `WeightedROC`) are now skipped with a message instead of producing
+  non-binary labels, or without `WeightedROC` after offering to install it) are now skipped with a message instead of producing
   spurious rows of `NA`s in the results.
 * Examples, tests and vignettes now use optional packages conditionally, and CI checks the package
   with only its hard dependencies installed.

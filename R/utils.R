@@ -42,10 +42,29 @@ package_present <- function(package) {
   rlang::is_installed(package)
 }
 
+#' Offer to install an optional package, returning whether it is now available.
+#'
+#' Unlike `soft_require()`, this never errors: in an interactive session the user
+#' is offered to install `package` (via `rlang::check_installed()`), and `FALSE`
+#' is returned if it is still unavailable afterwards (declined, or non-interactive).
+#' @noRd
+#' @keywords internal
+offer_install <- function(package, reason = NULL) {
+  if (package_present(package)) return(TRUE)
+  installed <- tryCatch(
+    {
+      soft_require(package, reason = reason)
+      TRUE
+    },
+    error = function(e) FALSE
+  )
+  installed && package_present(package)
+}
+
 #' Warn that SuperLearner is unavailable and base-R GLMs will be used instead.
 #' @noRd
 #' @keywords internal
-warn_sl_fallback <- function() {
+warn_sl_fallback <- function(linear_vimp = FALSE) {
   rlang::warn(
     c(
       "`SuperLearner` is not installed, so nuisance models will be fit with simple base-R GLMs.",
@@ -53,9 +72,33 @@ warn_sl_fallback <- function() {
         "These are single generalized linear models, not flexible SuperLearner ensembles.",
         "Estimates may be biased if the true nuisance functions are non-linear."
       ),
+      "!" = if (linear_vimp) "Variable importance will use the linear-only estimator.",
       "i" = "Run `install.packages(\"SuperLearner\")` to enable ensembles."
     ),
     class = "tidyhte_warning_sl_fallback"
+  )
+}
+
+#' Warn that variable importance falls back to the linear-only estimator.
+#' @noRd
+#' @keywords internal
+warn_vimp_fallback <- function() {
+  rlang::warn(
+    c(
+      paste(
+        "`vimp` or `quadprog` is not installed, so variable importance",
+        "will use the linear-only estimator."
+      ),
+      "!" = paste(
+        "This compares nested linear models of the pseudo-outcome without sample splitting;",
+        "it is only consistent if the true effect model is linear."
+      ),
+      "i" = paste(
+        "Run `install.packages(c(\"vimp\", \"quadprog\"))` for non-parametric",
+        "variable importance."
+      )
+    ),
+    class = "tidyhte_warning_vimp_fallback"
   )
 }
 

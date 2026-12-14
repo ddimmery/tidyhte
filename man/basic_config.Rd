@@ -21,6 +21,10 @@ basic diagnostics.
 Additional models, diagnostics and quantities of interest should
 be added using their respective helper functions provided as part
 of the Recipe API.
+
+To see an example analysis, read \code{vignette("experimental_analysis")} in the context
+of an experiment, \code{vignette("observational_analysis")} for an observational study, or
+\code{vignette("methodological_details")} for a deeper dive under the hood.
 }
 \section{Optional dependencies}{
 
@@ -37,15 +41,11 @@ get the defaults described above. Adding a learner with
 \code{add_propensity_score_model()}, \code{add_outcome_model()} or \code{add_effect_model()}
 always upgrades that model to a \code{SuperLearner} ensemble and will prompt to
 install \code{SuperLearner} if needed.
-
-To see an example analysis, read \code{vignette("experimental_analysis")} in the context
-of an experiment, \code{vignette("experimental_analysis")} for an observational study, or
-\code{vignette("methodological_details")} for a deeper dive under the hood.
 }
 
 \examples{
 basic_config()
-\dontshow{if (rlang::is_installed(c("SuperLearner", "nprobust"))) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+\dontshow{if (rlang::is_installed(c("SuperLearner", "nprobust", "vimp", "quadprog"))) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library("dplyr")
 basic_config() \%>\%
    add_known_propensity_score("ps") \%>\%

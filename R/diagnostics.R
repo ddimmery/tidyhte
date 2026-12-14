@@ -15,7 +15,7 @@ calculate_auc_diagnostic <- function(data, label, prediction) {
   w_col <- attr(data, "weights")
   labels <- data[[label]]
   if (checkmate::test_integerish(labels, lower = 0, upper = 1)) {
-    if (!package_present("WeightedROC")) {
+    if (!offer_install("WeightedROC", reason = "to calculate AUC.")) {
       message("Cannot calculate AUC because `WeightedROC` is not installed.")
       return(NULL)
     }

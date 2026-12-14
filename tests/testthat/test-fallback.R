@@ -20,6 +20,16 @@ mock_no_suggests <- function(.env = parent.frame()) {
   )
 }
 
+# Pretend that only the named optional packages are missing.
+mock_missing <- function(..., .env = parent.frame()) {
+  missing <- c(...)
+  testthat::local_mocked_bindings(
+    package_present = function(package) !(package %in% missing),
+    .package = "tidyhte",
+    .env = .env
+  )
+}
+
 test_that("basic_config falls back to GLMs with a warning when SuperLearner is absent", {
   mock_no_suggests()
   expect_warning(
@@ -128,6 +138,65 @@ test_that("the pipeline with a known propensity score and GLM models needs no AU
   checkmate::expect_data_frame(result)
   expect_true(all(c("SATE", "VIMP", "MSE") %in% result$estimand))
   expect_false("AUC" %in% result$estimand)
+})
+
+test_that("AUC diagnostic offers to install WeightedROC before degrading", {
+  mock_no_suggests()
+  offered <- character()
+  testthat::local_mocked_bindings(
+    soft_require = function(package, load = FALSE, reason = NULL) {
+      offered <<- c(offered, package)
+      rlang::abort("declined", class = "rlib_error_package_not_found")
+    },
+    .package = "tidyhte"
+  )
+  df <- dplyr::tibble(y = rbinom(100, 1, 0.5), p = rep(0.5, 100), w = rep(1, 100))
+  attr(df, "weights") <- "w"
+  expect_message(
+    result <- calculate_auc_diagnostic(df, "y", "p"),
+    "`WeightedROC` is not installed"
+  )
+  expect_null(result)
+  expect_equal(offered, "WeightedROC")
+})
+
+test_that("offer_install returns TRUE without prompting when the package is present", {
+  testthat::local_mocked_bindings(
+    soft_require = function(...) stop("should not be called"),
+    .package = "tidyhte"
+  )
+  expect_true(offer_install("rlang"))
+})
+
+test_that("basic_config uses linear VIMP when SuperLearner is absent even if vimp is present", {
+  mock_missing("SuperLearner")
+  warnings <- character()
+  withCallingHandlers(
+    cfg <- basic_config(),
+    warning = function(w) {
+      warnings <<- c(warnings, class(w)[1])
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_equal(warnings, "tidyhte_warning_sl_fallback")
+  expect_true(cfg$qoi$vimp$linear)
+})
+
+test_that("basic_config warns when falling back to linear VIMP", {
+  skip_if_no_superlearner()
+  mock_missing("vimp")
+  expect_warning(cfg <- basic_config(), class = "tidyhte_warning_vimp_fallback")
+  checkmate::expect_r6(cfg$effect, "SLEnsemble_cfg")
+  expect_true(cfg$qoi$vimp$linear)
+})
+
+test_that("add_vimp rejects non-linear VIMP without a SuperLearner effect model", {
+  mock_no_suggests()
+  cfg <- suppressWarnings(basic_config())
+  expect_error(add_vimp(cfg), class = "tidyhte_error_config")
+  expect_error(add_vimp(cfg), "add_effect_model")
+  checkmate::expect_r6(add_vimp(cfg, linear_only = TRUE), "HTE_cfg")
+  expect_true(cfg$qoi$vimp$linear)
 })
 
 test_that("AUC diagnostic degrades with a message when WeightedROC is absent", {

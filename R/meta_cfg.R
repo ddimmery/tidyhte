@@ -192,6 +192,7 @@ VIMP_cfg <- R6::R6Class("VIMP_cfg",
     initialize = function(sample_splitting = TRUE, linear_only = FALSE) {
       if (!linear_only) {
         soft_require("vimp", reason = "to estimate non-linear variable importance.")
+        soft_require("quadprog", reason = "to estimate non-linear variable importance.")
       }
       self$sample_splitting <- sample_splitting
       self$linear <- linear_only

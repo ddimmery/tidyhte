@@ -25,9 +25,19 @@ Updated \code{HTE_cfg} object
 \description{
 This adds a variable importance quantity of interest to the outputs.
 }
+\details{
+Non-linear variable importance re-fits the effect model with \code{SuperLearner}, so
+it requires the effect model to be a \code{SuperLearner} ensemble. If the effect model
+is anything else (for example the \code{GLM_cfg} that \code{\link[=basic_config]{basic_config()}} uses when
+\code{SuperLearner} is not installed), \code{add_vimp()} errors immediately rather than
+after all nuisance models have been fit. Add learners with \code{\link[=add_effect_model]{add_effect_model()}}
+before calling \code{add_vimp()}, or use \code{linear_only = TRUE}.
+}
 \examples{
-\dontshow{if (rlang::is_installed("vimp")) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library("dplyr")
+basic_config() \%>\%
+   add_vimp(linear_only = TRUE) -> hte_cfg
+\dontshow{if (rlang::is_installed(c("SuperLearner", "vimp", "quadprog"))) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 basic_config() \%>\%
    add_vimp(sample_splitting = FALSE) -> hte_cfg
 \dontshow{\}) # examplesIf}
