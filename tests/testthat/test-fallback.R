@@ -61,78 +61,165 @@ local_install_prompt <- function(missing, accept = FALSE, .env = parent.frame())
   state
 }
 
-test_that("basic_config falls back to GLMs with a warning when SuperLearner is absent", {
-  mock_no_suggests()
-  expect_warning(
-    cfg <- basic_config(),
-    class = "tidyhte_warning_sl_fallback"
-  )
-  for (slot in c("treatment", "outcome", "effect")) {
-    checkmate::expect_r6(cfg[[slot]], classes = c("GLM_cfg", "Model_cfg"))
-  }
-  expect_true(cfg$qoi$vimp$linear)
-  expect_false(any(c("SL_risk", "SL_coefs") %in% cfg$qoi$diag$ps))
-  expect_false(any(c("SL_risk", "SL_coefs") %in% cfg$qoi$diag$outcome))
-  expect_false(any(c("SL_risk", "SL_coefs") %in% cfg$qoi$diag$effect))
-  expect_true(all(c("AUC", "MSE") %in% cfg$qoi$diag$ps))
-})
-
-test_that("basic_config warns exactly once per call", {
-  mock_no_suggests()
-  warnings <- character()
+count_warnings <- function(expr, class) {
+  n <- 0
   withCallingHandlers(
-    basic_config(),
-    tidyhte_warning_sl_fallback = function(w) {
-      warnings <<- c(warnings, conditionMessage(w))
+    expr,
+    warning = function(w) {
+      if (inherits(w, class)) n <<- n + 1
       invokeRestart("muffleWarning")
     }
   )
-  expect_length(warnings, 1)
+  n
+}
+
+test_that("basic_config never prompts or warns, and marks defaults as auto", {
+  prompt <- local_install_prompt(c("SuperLearner", "vimp", "quadprog", "WeightedROC"))
+  expect_no_warning(cfg <- basic_config())
+  expect_length(prompt$offered, 0)
+  for (slot in c("treatment", "outcome", "effect")) {
+    checkmate::expect_r6(cfg[[slot]], classes = c("GLM_cfg", "Model_cfg"))
+    expect_true(cfg[[slot]]$auto)
+  }
+  expect_true(cfg$qoi$vimp$auto)
+  expect_true(cfg$qoi$vimp$linear)
+  expect_true(all(c("AUC", "MSE", "SL_risk", "SL_coefs") %in% cfg$qoi$diag$ps))
 })
 
-test_that("HTE_cfg defaults fall back to GLMs with a warning", {
-  mock_no_suggests()
+test_that("HTE_cfg defaults never prompt or warn", {
+  prompt <- local_install_prompt("SuperLearner")
   qoi <- QoI_cfg$new(ate = TRUE, diag = Diagnostics_cfg$new(ps = "MSE"))
-  expect_warning(
-    cfg <- HTE_cfg$new(qoi = qoi),
-    class = "tidyhte_warning_sl_fallback"
-  )
+  expect_no_warning(cfg <- HTE_cfg$new(qoi = qoi))
+  expect_length(prompt$offered, 0)
   for (slot in c("treatment", "outcome", "effect")) {
     checkmate::expect_r6(cfg[[slot]], "GLM_cfg")
+    expect_true(cfg[[slot]]$auto)
   }
-  # No warning when every model is provided explicitly.
-  expect_no_warning(
-    HTE_cfg$new(
-      treatment = Known_cfg$new("ps"), outcome = GLM_cfg$new(), effect = GLM_cfg$new(), qoi = qoi
-    )
-  )
 })
 
 test_that("default_model_cfg follows package availability", {
   local({
     mock_no_suggests()
-    checkmate::expect_r6(default_model_cfg(), "GLM_cfg")
+    cfg <- default_model_cfg()
+    checkmate::expect_r6(cfg, "GLM_cfg")
+    expect_true(cfg$auto)
   })
+  expect_false(GLM_cfg$new()$auto)
   skip_if_no_superlearner()
   checkmate::expect_r6(default_model_cfg(), "SLEnsemble_cfg")
 })
 
+test_that("resolve_hte_cfg falls back with one warning and leaves the config untouched", {
+  mock_no_suggests()
+  cfg <- basic_config()
+  warnings <- character()
+  withCallingHandlers(
+    resolved <- resolve_hte_cfg(cfg),
+    warning = function(w) {
+      warnings <<- c(warnings, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_length(warnings, 1)
+  expect_match(warnings, "`treatment`, `outcome`, `effect` models are fit with a simple base-R GLM")
+  expect_match(warnings, "linear-only")
+  for (slot in c("treatment", "outcome", "effect")) {
+    checkmate::expect_r6(resolved[[slot]], "GLM_cfg")
+  }
+  expect_false(any(tolower(resolved$qoi$diag$outcome) %in% c("sl_risk", "sl_coefs")))
+  expect_true(resolved$qoi$vimp$linear)
+  # The user's configuration keeps its SuperLearner diagnostics.
+  expect_true(all(c("SL_risk", "SL_coefs") %in% cfg$qoi$diag$outcome))
+})
+
+test_that("resolve_hte_cfg leaves explicit GLM_cfg models alone", {
+  prompt <- local_install_prompt(c("SuperLearner", "WeightedROC"))
+  qoi <- QoI_cfg$new(ate = TRUE, diag = Diagnostics_cfg$new(outcome = c("MSE", "SL_risk")))
+  cfg <- HTE_cfg$new(
+    treatment = Known_cfg$new("ps"), outcome = GLM_cfg$new(), effect = GLM_cfg$new(), qoi = qoi
+  )
+  expect_no_warning(resolved <- resolve_hte_cfg(cfg))
+  expect_length(prompt$offered, 0)
+  expect_equal(resolved$qoi$diag$outcome, c("MSE", "SL_risk"))
+})
+
+test_that("resolve_hte_cfg offers each package once, then falls back when declined", {
+  prompt <- local_install_prompt(c("SuperLearner", "vimp", "quadprog", "WeightedROC"))
+  cfg <- basic_config()
+  expect_equal(count_warnings(resolve_hte_cfg(cfg), "tidyhte_warning_sl_fallback"), 1)
+  # vimp is not offered: non-linear VIMP is impossible without a SuperLearner effect model.
+  expect_equal(prompt$offered, list("SuperLearner", "WeightedROC"))
+  # Not asked again this session, but the fallback is still reported for each analysis.
+  expect_equal(count_warnings(resolve_hte_cfg(cfg), "tidyhte_warning_sl_fallback"), 1)
+  expect_length(prompt$offered, 2)
+})
+
+test_that("resolve_hte_cfg uses the full defaults once the offered packages are installed", {
+  skip_if_no_superlearner()
+  cfg <- local({
+    mock_no_suggests()
+    basic_config()
+  })
+  prompt <- local_install_prompt(
+    c("SuperLearner", "vimp", "quadprog", "WeightedROC"),
+    accept = TRUE
+  )
+  expect_no_warning(resolved <- resolve_hte_cfg(cfg))
+  expect_equal(prompt$offered, list("SuperLearner", c("vimp", "quadprog"), "WeightedROC"))
+  for (slot in c("treatment", "outcome", "effect")) {
+    checkmate::expect_r6(resolved[[slot]], "SLEnsemble_cfg")
+  }
+  expect_false(resolved$qoi$vimp$linear)
+  expect_true(all(c("SL_risk", "SL_coefs") %in% resolved$qoi$diag$outcome))
+  # The configuration was built while nothing was installed, yet is not locked to that state.
+  checkmate::expect_r6(cfg$outcome, "GLM_cfg")
+})
+
+test_that("resolve_hte_cfg falls back to linear VIMP with a warning when vimp is declined", {
+  skip_if_no_superlearner()
+  prompt <- local_install_prompt(c("vimp", "quadprog"))
+  cfg <- basic_config()
+  checkmate::expect_r6(cfg$effect, "SLEnsemble_cfg")
+  expect_warning(resolved <- resolve_hte_cfg(cfg), class = "tidyhte_warning_vimp_fallback")
+  expect_equal(prompt$offered, list(c("vimp", "quadprog")))
+  expect_true(resolved$qoi$vimp$linear)
+})
+
+test_that("explicit non-linear VIMP without SuperLearner fails before fitting", {
+  prompt <- local_install_prompt("SuperLearner")
+  # `add_vimp()` no longer depends on the order of the recipe steps...
+  cfg <- basic_config() %>% add_vimp(sample_splitting = FALSE)
+  expect_false(cfg$qoi$vimp$auto)
+  # ...the requirement is checked when the analysis starts.
+  expect_error(
+    suppressWarnings(resolve_hte_cfg(cfg)),
+    class = "tidyhte_error_config"
+  )
+  d <- attach_config(data, cfg) %>% make_splits(uid, .num_splits = 4)
+  expect_error(
+    suppressWarnings(produce_plugin_estimates(d, y, a, x1, x2, x3)),
+    "linear_only = TRUE"
+  )
+  cfg <- basic_config() %>% add_vimp(linear_only = TRUE)
+  expect_true(suppressWarnings(resolve_hte_cfg(cfg))$qoi$vimp$linear)
+})
+
 test_that("the full pipeline runs with GLM nuisance models and no optional packages", {
   mock_no_suggests()
-  cfg <- suppressWarnings(basic_config()) %>%
+  cfg <- basic_config() %>%
     add_moderator("Stratified", x2, x3)
-  checkmate::expect_r6(cfg$treatment, "GLM_cfg")
 
   d <- attach_config(data, cfg) %>% make_splits(uid, .num_splits = 4)
-  expect_warning(
+  n_warn <- count_warnings(
     d <- produce_plugin_estimates(d, y, a, x1, x2, x3),
-    class = "tidyhte_warning_glm_model"
+    "tidyhte_warning_sl_fallback"
   )
+  expect_equal(n_warn, 1)
+  checkmate::expect_r6(attr(d, "HTE_cfg")$treatment, "GLM_cfg")
   expect_true(all(c(".pi_hat", ".mu1_hat", ".mu0_hat") %in% names(d)))
   expect_false(any(is.na(d$.mu1_hat)))
   d <- construct_pseudo_outcomes(d, y, a)
-  # Without PCATEs or predictions the effect model is never fit, so no GLM warning here.
-  expect_no_warning(result <- estimate_QoI(d, x2, x3), class = "tidyhte_warning_glm_model")
+  expect_no_warning(result <- estimate_QoI(d, x2, x3))
   checkmate::expect_data_frame(result)
   expect_true(all(c("SATE", "MCATE", "VIMP", "MSE") %in% result$estimand))
   # AUC is skipped (with a message) because `WeightedROC` is treated as absent.
@@ -143,29 +230,28 @@ test_that("the full pipeline runs with GLM nuisance models and no optional packa
   expect_gt(ate$estimate, 0.5)
   expect_lt(ate$estimate, 1.5)
 
-  # The effect model (only fit for PCATEs / predictions) warns as well.
-  expect_warning(
-    fx <- fit_fx_predictor(
-      d, .weights, ".pseudo_outcome", x1, x2, x3,
-      .pcate.cfg = NULL, .Model_cfg = cfg$effect
-    ),
-    class = "tidyhte_warning_glm_model"
+  # The effect model (only fit for PCATEs / predictions) also works as a GLM.
+  fx <- fit_fx_predictor(
+    d, .weights, ".pseudo_outcome", x1, x2, x3,
+    .pcate.cfg = NULL, .Model_cfg = attr(d, "HTE_cfg")$effect
   )
   expect_false(any(is.na(fx$data$.pseudo_outcome_hat)))
+  # The user's configuration object was not modified by the analysis.
+  expect_true(cfg$outcome$auto)
+  expect_true("SL_risk" %in% cfg$qoi$diag$outcome)
 })
 
-test_that("the pipeline with a known propensity score and GLM models needs no AUC package", {
+test_that("with a known propensity score only the other default models fall back", {
   mock_no_suggests()
-  cfg <- suppressWarnings(basic_config()) %>%
+  cfg <- basic_config() %>%
     add_known_propensity_score("ps")
   d <- attach_config(data, cfg) %>% make_splits(uid, .num_splits = 4)
   expect_warning(
     d <- produce_plugin_estimates(d, y, a, x1, x2, x3),
-    class = "tidyhte_warning_glm_model"
+    "`outcome`, `effect` models are fit"
   )
   d <- construct_pseudo_outcomes(d, y, a)
-  # Without PCATEs or predictions the effect model is never fit, so no GLM warning.
-  expect_no_warning(result <- estimate_QoI(d, x1, x3), class = "tidyhte_warning_glm_model")
+  expect_no_warning(result <- estimate_QoI(d, x1, x3))
   checkmate::expect_data_frame(result)
   expect_true(all(c("SATE", "VIMP", "MSE") %in% result$estimand))
   expect_false("AUC" %in% result$estimand)
@@ -229,78 +315,6 @@ test_that("offer_install returns TRUE once the packages are installed", {
   expect_true(offer_install(c("SuperLearner", "vimp")))
   expect_true(offer_install("SuperLearner"))
   expect_length(prompt$offered, 1)
-})
-
-test_that("basic_config offers to install, then falls back when declined", {
-  prompt <- local_install_prompt(c("SuperLearner", "vimp", "quadprog"))
-  expect_warning(cfg <- basic_config(), class = "tidyhte_warning_sl_fallback")
-  expect_equal(prompt$offered, list(c("SuperLearner", "vimp", "quadprog")))
-  checkmate::expect_r6(cfg$outcome, "GLM_cfg")
-  expect_true(cfg$qoi$vimp$linear)
-  # Not asked again this session, but still warned.
-  expect_warning(basic_config(), class = "tidyhte_warning_sl_fallback")
-  qoi <- QoI_cfg$new(ate = TRUE, diag = Diagnostics_cfg$new(ps = "MSE"))
-  expect_warning(HTE_cfg$new(qoi = qoi), class = "tidyhte_warning_sl_fallback")
-  expect_length(prompt$offered, 1)
-})
-
-test_that("basic_config uses ensembles after the offered installation succeeds", {
-  skip_if_no_vimp()
-  prompt <- local_install_prompt(c("SuperLearner", "vimp", "quadprog"), accept = TRUE)
-  expect_no_warning(cfg <- basic_config())
-  expect_equal(prompt$offered, list(c("SuperLearner", "vimp", "quadprog")))
-  for (slot in c("treatment", "outcome", "effect")) {
-    checkmate::expect_r6(cfg[[slot]], "SLEnsemble_cfg")
-  }
-  expect_false(cfg$qoi$vimp$linear)
-  expect_true("SL_risk" %in% cfg$qoi$diag$outcome)
-})
-
-test_that("HTE_cfg defaults offer to install SuperLearner, then fall back", {
-  prompt <- local_install_prompt("SuperLearner")
-  qoi <- QoI_cfg$new(ate = TRUE, diag = Diagnostics_cfg$new(ps = "MSE"))
-  expect_warning(cfg <- HTE_cfg$new(qoi = qoi), class = "tidyhte_warning_sl_fallback")
-  expect_equal(prompt$offered, list("SuperLearner"))
-  checkmate::expect_r6(cfg$effect, "GLM_cfg")
-  # No defaults needed, so no offer and no warning.
-  expect_no_warning(
-    HTE_cfg$new(
-      outcome = GLM_cfg$new(), treatment = GLM_cfg$new(), effect = GLM_cfg$new(), qoi = qoi
-    ),
-    class = "tidyhte_warning_sl_fallback"
-  )
-  expect_length(prompt$offered, 1)
-})
-
-test_that("basic_config uses linear VIMP when SuperLearner is absent even if vimp is present", {
-  mock_missing("SuperLearner")
-  warnings <- character()
-  withCallingHandlers(
-    cfg <- basic_config(),
-    warning = function(w) {
-      warnings <<- c(warnings, class(w)[1])
-      invokeRestart("muffleWarning")
-    }
-  )
-  expect_equal(warnings, "tidyhte_warning_sl_fallback")
-  expect_true(cfg$qoi$vimp$linear)
-})
-
-test_that("basic_config warns when falling back to linear VIMP", {
-  skip_if_no_superlearner()
-  mock_missing("vimp")
-  expect_warning(cfg <- basic_config(), class = "tidyhte_warning_vimp_fallback")
-  checkmate::expect_r6(cfg$effect, "SLEnsemble_cfg")
-  expect_true(cfg$qoi$vimp$linear)
-})
-
-test_that("add_vimp rejects non-linear VIMP without a SuperLearner effect model", {
-  mock_no_suggests()
-  cfg <- suppressWarnings(basic_config())
-  expect_error(add_vimp(cfg), class = "tidyhte_error_config")
-  expect_error(add_vimp(cfg), "add_effect_model")
-  checkmate::expect_r6(add_vimp(cfg, linear_only = TRUE), "HTE_cfg")
-  expect_true(cfg$qoi$vimp$linear)
 })
 
 test_that("AUC diagnostic degrades with a message when WeightedROC is absent", {

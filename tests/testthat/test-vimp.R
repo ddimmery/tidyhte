@@ -19,7 +19,7 @@ test_that("splitting ensures even number of splits with VIMP", {
   expect_message(make_splits(d, cov1, .num_splits = 4), NA)
 })
 
-test_that("non-linear VIMP requires a SuperLearner effect model", {
+test_that("calculate_vimp rejects a non-SuperLearner effect model", {
   d <- make_splits(d, uid, .num_splits = 4)
   expect_error(
     calculate_vimp(

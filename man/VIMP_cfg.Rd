@@ -37,6 +37,10 @@ splitting in the calculation of variable importance.}
 
 \item{\code{linear}}{Logical indicating whether the variable importance
 assuming a linear model should be estimated.}
+
+\item{\code{auto}}{Logical; \code{TRUE} when \code{linear} was chosen automatically (by
+\code{\link[=basic_config]{basic_config()}}) and should be revisited when the analysis runs, based
+on which optional packages are available then.}
 }
 \if{html}{\out{</div>}}
 }

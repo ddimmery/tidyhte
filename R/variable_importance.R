@@ -28,9 +28,10 @@ calculate_vimp <- function(full_data, weight_col, pseudo_outcome, ..., .VIMP_cfg
       "importance with `add_vimp(linear_only = TRUE)`."
     ))
   }
-  soft_require("SuperLearner", reason = "to estimate non-linear variable importance.")
-  soft_require("vimp", reason = "to estimate non-linear variable importance.")
-  soft_require("quadprog", reason = "to estimate non-linear variable importance.")
+  soft_require(
+    c("SuperLearner", "vimp", "quadprog"),
+    reason = "to estimate non-linear variable importance."
+  )
   dots <- rlang::enexprs(...)
   weight_col <- rlang::enexpr(weight_col)
   pseudo_outcome <- rlang::enexpr(pseudo_outcome)

@@ -121,14 +121,14 @@ Constant_cfg <- R6::R6Class("Constant_cfg",
 #' @description
 #' `GLM_cfg` is a configuration class for estimating a nuisance model with a
 #' single generalized linear model fit with `stats::glm.fit`. It requires no
-#' optional packages and is what `basic_config()` and `HTE_cfg` fall back to
-#' when `SuperLearner` is not installed.
+#' optional packages and is what the default models of `basic_config()` and
+#' `HTE_cfg` fall back to when `SuperLearner` is not available at the time
+#' [produce_plugin_estimates()] runs.
 #'
 #' This is a deliberately simple model: there is no model selection, no
 #' regularization and no ensembling. Estimates of heterogeneous treatment effects
 #' built on it are only reliable when the linear specification is (close to)
-#' correct. It is intended for prototyping and for minimal installations. A
-#' warning is emitted whenever nuisance models are fit with a `GLM_cfg`; use a
+#' correct. It is intended for prototyping and for minimal installations. Use a
 #' `SLEnsemble_cfg` (e.g. via `add_outcome_model("SL.glmnet")`) for a flexible
 #' ensemble.
 #' @seealso [SLEnsemble_cfg], [basic_config()]
@@ -145,6 +145,10 @@ GLM_cfg <- R6::R6Class("GLM_cfg",
     #' @field model_class The class of the model, required for all classes
     #' which inherit from `Model_cfg`.
     model_class = "GLM",
+    #' @field auto Logical; `TRUE` for a default model created because
+    #' `SuperLearner` was not installed. Such a model is replaced by the default
+    #' `SLEnsemble_cfg` if `SuperLearner` is available when the analysis runs.
+    auto = FALSE,
 
     #' @description
     #' Create a new `GLM_cfg` object.
@@ -160,16 +164,19 @@ GLM_cfg <- R6::R6Class("GLM_cfg",
 
 #' Default nuisance-model configuration
 #'
-#' Returns a `SLEnsemble_cfg` when `SuperLearner` is installed and a `GLM_cfg`
-#' otherwise. This function is silent; callers are responsible for warning the
-#' user (see `warn_sl_fallback()`).
+#' Returns a `SLEnsemble_cfg` when `SuperLearner` is installed and otherwise a
+#' `GLM_cfg` marked `auto`, which `resolve_hte_cfg()` revisits when the analysis
+#' runs (offering to install `SuperLearner`, and warning if it falls back). This
+#' function never prompts or warns.
 #' @noRd
 #' @keywords internal
 default_model_cfg <- function(family = stats::gaussian()) {
   if (package_present("SuperLearner")) {
     SLEnsemble_cfg$new(family = family)
   } else {
-    GLM_cfg$new(family = family)
+    cfg <- GLM_cfg$new(family = family)
+    cfg$auto <- TRUE
+    cfg
   }
 }
 

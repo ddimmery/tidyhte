@@ -43,15 +43,6 @@ test_that("soft_require works", {
   expect_error(soft_require("rlang", reason = "to run the tests."), NA)
 })
 
-test_that("warn_glm_models only warns for GLM configs", {
-  expect_no_warning(warn_glm_models(treatment = Constant_cfg$new(), outcome = Known_cfg$new("ps")))
-  expect_warning(
-    warn_glm_models(treatment = Constant_cfg$new(), outcome = GLM_cfg$new()),
-    class = "tidyhte_warning_glm_model"
-  )
-  expect_warning(warn_glm_models(outcome = GLM_cfg$new()), "`outcome`")
-})
-
 test_that("cluster robust SEs are correct", {
   skip_if_not_installed("estimatr")
   skip_on_cran()

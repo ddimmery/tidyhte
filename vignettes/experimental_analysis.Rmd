@@ -28,7 +28,7 @@ This analysis will focus on using machine learning ensembles (through SuperLearn
 
 # Load packages and setup environment
 
-This vignette uses the optional `SuperLearner` package (for the machine learning ensembles), `vimp` (for variable importance), `glmnet` and `nprobust` (for the specific learners and kernel smoothers used below) and `ggplot2` (for plotting). Install them with `install.packages(c("SuperLearner", "vimp", "glmnet", "nprobust", "ggplot2"))` if you have not already.
+This vignette uses the optional `SuperLearner` package (for the machine learning ensembles), `vimp` and `quadprog` (for variable importance), `glmnet` and `nprobust` (for the specific learners and kernel smoothers used below) and `ggplot2` (for plotting). Install them with `install.packages(c("SuperLearner", "vimp", "quadprog", "glmnet", "nprobust", "ggplot2"))` if you have not already.
 
 ```{r rmd_setup, include = FALSE}
 # Detect if we're on CRAN

@@ -16,22 +16,29 @@
 #' `vignette("methodological_details")` for a deeper dive under the hood.
 #'
 #' @section Optional dependencies:
-#' When the `SuperLearner` package is installed, the nuisance models start as
-#' `SLEnsemble_cfg` ensembles containing a single linear learner (`"SL.glm"`),
-#' `SL_risk`/`SL_coefs` diagnostics are requested, and (if `vimp` is installed)
-#' non-linear variable importance is requested.
+#' The nuisance models start as `SLEnsemble_cfg` ensembles containing a single
+#' linear learner (`"SL.glm"`), with `SL_risk`/`SL_coefs` diagnostics and
+#' non-linear variable importance. These defaults need the optional
+#' `SuperLearner` (and, for variable importance, `vimp` and `quadprog`) packages.
 #'
-#' When `SuperLearner`, `vimp` or `quadprog` is missing, an interactive session
-#' first offers to install them (at most once per session). If `SuperLearner`
-#' is still not installed (the offer was declined, installation failed, or the
-#' session is not interactive), this function warns and falls back to
-#' `GLM_cfg`: a single base-R `stats::glm` per nuisance model, with `MSE`/`AUC`
-#' diagnostics and linear-only variable importance. This is a far less flexible
-#' model than an ensemble; install `SuperLearner` (and `vimp`) to
-#' get the defaults described above. Adding a learner with
-#' `add_propensity_score_model()`, `add_outcome_model()` or `add_effect_model()`
-#' always upgrades that model to a `SuperLearner` ensemble and will prompt to
-#' install `SuperLearner` if needed.
+#' `basic_config()` itself never prompts or warns. Whatever is still undecided
+#' because a package is missing is settled when [produce_plugin_estimates()]
+#' starts, before any model is fit:
+#' * In an interactive session, it offers to install `SuperLearner`, then
+#'   `vimp`/`quadprog`, then `WeightedROC` (for the AUC diagnostic). Each package
+#'   is offered at most once per session.
+#' * Default models whose package is still unavailable (declined, failed to
+#'   install, or a non-interactive session) are fit as a single base-R
+#'   `stats::glm` (`GLM_cfg`), which is the same linear model as the default
+#'   single-learner ensemble, without the `SL_*` diagnostics; one warning per
+#'   analysis says so. Variable importance falls back to the linear-only
+#'   estimator in the same way.
+#'
+#' The configuration object itself is not changed, so installing a package
+#' later and re-running the analysis picks up the full defaults. Adding a
+#' learner with `add_propensity_score_model()`, `add_outcome_model()` or
+#' `add_effect_model()` is an explicit request for `SuperLearner`: it prompts
+#' to install it straight away and errors if it is unavailable.
 #'
 #' @seealso [add_propensity_score_model()], [add_known_propensity_score()],
 #' [add_propensity_diagnostic()], [add_outcome_model()], [add_outcome_diagnostic()],
@@ -56,24 +63,17 @@
 #' @return `HTE_cfg` object
 #' @export
 basic_config <- function() {
-  # Offer (once per session, interactive sessions only) to install everything the
-  # default configuration uses; fall back with warnings for whatever is missing.
-  offer_install(
-    c("SuperLearner", "vimp", "quadprog"),
-    reason = "to use SuperLearner ensembles and non-linear variable importance in `basic_config()`."
+  # Defaults that depend on optional packages are marked `auto` and resolved when
+  # the analysis runs (see `resolve_hte_cfg()`), so this never prompts or warns.
+  vimp_cfg <- VIMP_cfg$new(sample_splitting = TRUE, linear_only = TRUE)
+  vimp_cfg$linear <- !(
+    package_present("SuperLearner") && package_present("vimp") && package_present("quadprog")
   )
-  sl_present <- package_present("SuperLearner")
-  if (!sl_present) warn_sl_fallback(linear_vimp = TRUE)
-  trt_cfg <- default_model_cfg()
-  reg_cfg <- default_model_cfg()
-  fx_cfg <- default_model_cfg()
-  # Non-linear VIMP needs `vimp`/`quadprog` and a SuperLearner effect model.
-  vimp_present <- package_present("vimp") && package_present("quadprog")
-  if (sl_present && !vimp_present) warn_vimp_fallback()
-  sl_diags <- if (sl_present) c("SL_risk", "SL_coefs") else character()
+  vimp_cfg$auto <- TRUE
+  sl_diags <- c("SL_risk", "SL_coefs")
   qoi_cfg <- QoI_cfg$new(
     ate = TRUE,
-    vimp = VIMP_cfg$new(sample_splitting = TRUE, linear_only = !(sl_present && vimp_present)),
+    vimp = vimp_cfg,
     diag = Diagnostics_cfg$new(
       ps = c("AUC", "MSE", sl_diags),
       outcome = c("MSE", sl_diags),
@@ -81,9 +81,9 @@ basic_config <- function() {
     )
   )
   hte_cfg <- HTE_cfg$new(
-    treatment = trt_cfg,
-    outcome = reg_cfg,
-    effect = fx_cfg,
+    treatment = default_model_cfg(),
+    outcome = default_model_cfg(),
+    effect = default_model_cfg(),
     qoi = qoi_cfg
   )
   invisible(hte_cfg)
@@ -332,11 +332,11 @@ add_moderator <- function(hte_cfg, model_type, ..., .model_arguments = NULL) {
 #' `linear_only = TRUE` requires neither.
 #' @details
 #' Non-linear variable importance re-fits the effect model with `SuperLearner`, so
-#' it requires the effect model to be a `SuperLearner` ensemble. If the effect model
-#' is anything else (for example the `GLM_cfg` that [basic_config()] uses when
-#' `SuperLearner` is not installed), `add_vimp()` errors immediately rather than
-#' after all nuisance models have been fit. Add learners with [add_effect_model()]
-#' before calling `add_vimp()`, or use `linear_only = TRUE`.
+#' it requires the effect model to be a `SuperLearner` ensemble. This is checked
+#' when [produce_plugin_estimates()] starts, before any model is fit: if the
+#' effect model is then anything else (for example because `SuperLearner` is
+#' unavailable and the default effect model fell back to a `GLM_cfg`), the
+#' analysis stops with an error suggesting `linear_only = TRUE`.
 #' @return Updated `HTE_cfg` object
 #' @references
 #' * Williamson, B. D., Gilbert, P. B., Carone, M., & Simon, N. (2021).
@@ -354,14 +354,6 @@ add_moderator <- function(hte_cfg, model_type, ..., .model_arguments = NULL) {
 #'    add_vimp(sample_splitting = FALSE) -> hte_cfg
 #' @export
 add_vimp <- function(hte_cfg, sample_splitting = TRUE, linear_only = FALSE) {
-  if (!linear_only && !identical(hte_cfg$effect$model_class, "SL")) {
-    abort_config(paste0(
-      "Non-linear variable importance requires a SuperLearner ensemble (`SLEnsemble_cfg`) ",
-      "for the effect model, but the effect model has class '", hte_cfg$effect$model_class,
-      "'. Add learners with `add_effect_model()` before calling `add_vimp()`, or use ",
-      "`add_vimp(linear_only = TRUE)`."
-    ))
-  }
   hte_cfg$qoi$vimp <- VIMP_cfg$new(
     sample_splitting = sample_splitting,
     linear_only = linear_only

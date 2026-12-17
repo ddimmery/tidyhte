@@ -146,6 +146,12 @@ make_splits <- function(data, identifier, ..., .num_splits) {
 #' conditional expectation of the control and treatment potential outcome surfaces
 #' (`.mu0_hat` and `.mu1_hat` respectively).
 #'
+#' Before any model is fit, defaults that depend on optional packages are settled:
+#' in an interactive session this may offer to install `SuperLearner`, `vimp`/`quadprog`
+#' or `WeightedROC`, and default models fall back to a base-R GLM (with a warning) if
+#' `SuperLearner` is unavailable. See the "Optional dependencies" section of
+#' [basic_config()].
+#'
 #' To see an example analysis, read `vignette("experimental_analysis")` in the context
 #' of an experiment, `vignette("experimental_analysis")` for an observational study, or
 #' `vignette("methodological_details")` for a deeper dive under the hood.
@@ -185,10 +191,12 @@ produce_plugin_estimates <- function(data, outcome, treatment, ..., .weights = N
     .weights <- rlang::quo(!! rlang::sym(".weights"))
   }
   check_data_has_hte_cfg(data)
-  .HTE_cfg <- attr(data, "HTE_cfg")
   check_splits(data)
   check_weights(data, rlang::as_name(.weights))
-  warn_glm_models(treatment = .HTE_cfg$treatment, outcome = .HTE_cfg$outcome)
+  # Settle defaults that depend on optional packages before fitting anything;
+  # the resolved copy travels with the data to the later steps.
+  .HTE_cfg <- resolve_hte_cfg(attr(data, "HTE_cfg"))
+  attr(data, "HTE_cfg") <- .HTE_cfg
   data$.row_id <- seq_len(nrow(data))
   ok_data <- listwise_deletion(data, {{ outcome }}, {{ treatment }}, !!!dots)
   num_splits <- attr(data, "num_splits")

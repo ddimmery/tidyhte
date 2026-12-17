@@ -26,6 +26,12 @@ conditional expectation of the control and treatment potential outcome surfaces
 (\code{.mu0_hat} and \code{.mu1_hat} respectively).
 }
 \details{
+Before any model is fit, defaults that depend on optional packages are settled:
+in an interactive session this may offer to install \code{SuperLearner}, \code{vimp}/\code{quadprog}
+or \code{WeightedROC}, and default models fall back to a base-R GLM (with a warning) if
+\code{SuperLearner} is unavailable. See the "Optional dependencies" section of
+\code{\link[=basic_config]{basic_config()}}.
+
 To see an example analysis, read \code{vignette("experimental_analysis")} in the context
 of an experiment, \code{vignette("experimental_analysis")} for an observational study, or
 \code{vignette("methodological_details")} for a deeper dive under the hood.

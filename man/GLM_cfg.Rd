@@ -6,14 +6,14 @@
 \description{
 \code{GLM_cfg} is a configuration class for estimating a nuisance model with a
 single generalized linear model fit with \code{stats::glm.fit}. It requires no
-optional packages and is what \code{basic_config()} and \code{HTE_cfg} fall back to
-when \code{SuperLearner} is not installed.
+optional packages and is what the default models of \code{basic_config()} and
+\code{HTE_cfg} fall back to when \code{SuperLearner} is not available at the time
+\code{\link[=produce_plugin_estimates]{produce_plugin_estimates()}} runs.
 
 This is a deliberately simple model: there is no model selection, no
 regularization and no ensembling. Estimates of heterogeneous treatment effects
 built on it are only reliable when the linear specification is (close to)
-correct. It is intended for prototyping and for minimal installations. A
-warning is emitted whenever nuisance models are fit with a \code{GLM_cfg}; use a
+correct. It is intended for prototyping and for minimal installations. Use a
 \code{SLEnsemble_cfg} (e.g. via \code{add_outcome_model("SL.glmnet")}) for a flexible
 ensemble.
 }
@@ -34,6 +34,10 @@ GLM_cfg$new(family = stats::binomial())
 
 \item{\code{model_class}}{The class of the model, required for all classes
 which inherit from \code{Model_cfg}.}
+
+\item{\code{auto}}{Logical; \code{TRUE} for a default model created because
+\code{SuperLearner} was not installed. Such a model is replaced by the default
+\code{SLEnsemble_cfg} if \code{SuperLearner} is available when the analysis runs.}
 }
 \if{html}{\out{</div>}}
 }

@@ -88,18 +88,29 @@ offer_install <- function(packages, reason = NULL) {
 }
 
 #' Warn that SuperLearner is unavailable and base-R GLMs will be used instead.
+#' @param models Names of the default models that fall back to a GLM.
+#' @param linear_vimp Whether default variable importance also falls back to
+#' the linear-only estimator.
 #' @noRd
 #' @keywords internal
-warn_sl_fallback <- function(linear_vimp = FALSE) {
+warn_sl_fallback <- function(models = c("treatment", "outcome", "effect"), linear_vimp = FALSE) {
   rlang::warn(
     c(
-      "`SuperLearner` is not installed, so nuisance models will be fit with simple base-R GLMs.",
+      paste0(
+        "`SuperLearner` is not installed, so the default ",
+        paste0("`", models, "`", collapse = ", "),
+        " model", if (length(models) > 1) "s are" else " is",
+        " fit with a simple base-R GLM."
+      ),
       "!" = paste(
-        "These are single generalized linear models, not flexible SuperLearner ensembles.",
-        "Estimates may be biased if the true nuisance functions are non-linear."
+        "A single GLM is not a flexible ensemble. It is the same linear model as the default",
+        "single-learner ensemble, but flexible learners need `SuperLearner`."
       ),
       "!" = if (linear_vimp) "Variable importance will use the linear-only estimator.",
-      "i" = "Run `install.packages(\"SuperLearner\")` to enable ensembles."
+      "i" = paste(
+        "Run `install.packages(\"SuperLearner\")`, add learners with `add_*_model()`",
+        "and re-run the analysis to use ensembles."
+      )
     ),
     class = "tidyhte_warning_sl_fallback"
   )
@@ -126,33 +137,6 @@ warn_vimp_fallback <- function() {
     ),
     class = "tidyhte_warning_vimp_fallback"
   )
-}
-
-#' Warn whenever nuisance models are about to be fit with a `GLM_cfg`.
-#' @param ... Named `Model_cfg` objects (names are used in the warning text).
-#' @noRd
-#' @keywords internal
-warn_glm_models <- function(...) {
-  cfgs <- rlang::list2(...)
-  is_glm <- vapply(
-    cfgs,
-    function(cfg) isTRUE(tryCatch(cfg$model_class == "GLM", error = function(e) FALSE)),
-    logical(1)
-  )
-  if (!any(is_glm)) return(invisible(NULL))
-  which_models <- paste0("`", names(cfgs)[is_glm], "`", collapse = ", ")
-  rlang::warn(
-    c(
-      paste0("Fitting ", which_models, " model(s) with a simple GLM (`GLM_cfg`)."),
-      "!" = paste(
-        "This is a single generalized linear model, not a flexible ensemble;",
-        "results rely on the GLM being correctly specified."
-      ),
-      "i" = "Add learners with `add_*_model(\"SL.*\")` to use a SuperLearner ensemble instead."
-    ),
-    class = "tidyhte_warning_glm_model"
-  )
-  invisible(NULL)
 }
 
 #' @noRd

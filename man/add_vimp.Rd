@@ -27,11 +27,11 @@ This adds a variable importance quantity of interest to the outputs.
 }
 \details{
 Non-linear variable importance re-fits the effect model with \code{SuperLearner}, so
-it requires the effect model to be a \code{SuperLearner} ensemble. If the effect model
-is anything else (for example the \code{GLM_cfg} that \code{\link[=basic_config]{basic_config()}} uses when
-\code{SuperLearner} is not installed), \code{add_vimp()} errors immediately rather than
-after all nuisance models have been fit. Add learners with \code{\link[=add_effect_model]{add_effect_model()}}
-before calling \code{add_vimp()}, or use \code{linear_only = TRUE}.
+it requires the effect model to be a \code{SuperLearner} ensemble. This is checked
+when \code{\link[=produce_plugin_estimates]{produce_plugin_estimates()}} starts, before any model is fit: if the
+effect model is then anything else (for example because \code{SuperLearner} is
+unavailable and the default effect model fell back to a \code{GLM_cfg}), the
+analysis stops with an error suggesting \code{linear_only = TRUE}.
 }
 \examples{
 library("dplyr")
