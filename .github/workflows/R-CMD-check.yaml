@@ -77,6 +77,10 @@ jobs:
         with:
           dependencies: '"hard"'
           extra-packages: any::rcmdcheck, any::testthat, any::knitr, any::rmarkdown
+          # A separate cache namespace: otherwise the cache's restore-key prefix
+          # matches the full-dependency library cached by the other Ubuntu job,
+          # which would bring the optional packages back.
+          cache-version: hard-deps-1
 
       - name: Confirm optional dependencies are absent
         run: |
