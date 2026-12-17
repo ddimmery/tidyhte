@@ -57,7 +57,7 @@ journal = {Journal of Open Source Software} }
 
 @Manual{grf_package,
   title = {grf: Generalized Random Forests},
-  author = {Julie Tibshirani and Susan Athey and Stefan Wager},
+  author = {Julie Tibshirani and Susan Athey and Erik Sverdrup and Stefan Wager},
   year = {2024},
   note = {R package version 2.3.2},
   url = {https://CRAN.R-project.org/package=grf},
@@ -92,6 +92,7 @@ journal = {Journal of Open Source Software} }
   number={6656},
   pages={398--404},
   year={2023},
+  doi={10.1126/science.abp9364},
   publisher={American Association for the Advancement of Science}
 }
 
@@ -103,6 +104,7 @@ journal = {Journal of Open Source Software} }
   number={7972},
   pages={137--144},
   year={2023},
+  doi={10.1038/s41586-023-06297-w},
   publisher={Nature Publishing Group UK London}
 }
 
@@ -114,6 +116,7 @@ journal = {Journal of Open Source Software} }
   number={6656},
   pages={404--408},
   year={2023},
+  doi={10.1126/science.add8424},
   publisher={American Association for the Advancement of Science}
 }
 
@@ -133,7 +136,7 @@ URL = {https://doi.org/10.1214/12-AOAS593}
 
 @Manual{FindIt_package,
   title = {FindIt: Finding Heterogeneous Treatment Effects},
-  author = {Kosuke Imai and Marc Ratkovic},
+  author = {Naoki Egami and Marc Ratkovic and Kosuke Imai},
   year = {2018},
   note = {R package version 1.1.1},
   url = {https://CRAN.R-project.org/package=FindIt},
@@ -156,4 +159,145 @@ URL = {https://doi.org/10.1214/12-AOAS593}
   note = {R package version 1.2.1},
   url = {https://CRAN.R-project.org/package=parsnip},
   doi = {10.32614/CRAN.package.parsnip}
+}
+
+@article{wager2018estimation,
+  title={Estimation and Inference of Heterogeneous Treatment Effects using Random Forests},
+  author={Wager, Stefan and Athey, Susan},
+  journal={Journal of the American Statistical Association},
+  volume={113},
+  number={523},
+  pages={1228--1242},
+  year={2018},
+  doi={10.1080/01621459.2017.1319839}
+}
+
+@article{nie2021quasi,
+  title={Quasi-oracle estimation of heterogeneous treatment effects},
+  author={Nie, Xinkun and Wager, Stefan},
+  journal={Biometrika},
+  volume={108},
+  number={2},
+  pages={299--319},
+  year={2021},
+  doi={10.1093/biomet/asaa076}
+}
+
+@Manual{rlearner_package,
+  title = {rlearner: R-learner for Heterogeneous Treatment Effect Estimation},
+  author = {Xinkun Nie and Alejandro Schuler and Stefan Wager},
+  year = {2021},
+  note = {R package version 1.1.0},
+  url = {https://github.com/xnie/rlearner}
+}
+
+@article{kunzel2019metalearners,
+  title={Metalearners for estimating heterogeneous treatment effects using machine learning},
+  author={K{\"u}nzel, S{\"o}ren R. and Sekhon, Jasjeet S. and Bickel, Peter J. and Yu, Bin},
+  journal={Proceedings of the National Academy of Sciences},
+  volume={116},
+  number={10},
+  pages={4156--4165},
+  year={2019},
+  doi={10.1073/pnas.1804597116}
+}
+
+@Manual{causaltoolbox_package,
+  title = {causalToolbox: Toolbox for Causal Inference with Emphasis on Heterogeneous Treatment Effect Estimators},
+  author = {S{\"o}ren R. K{\"u}nzel and Allen Tang and Ling Xie and Theo Saarinen and Peter J. Bickel and Bin Yu and Jasjeet S. Sekhon},
+  year = {2023},
+  note = {R package version 0.0.2.4},
+  url = {https://github.com/forestry-labs/causalToolbox}
+}
+
+@article{chernozhukov2018double,
+  title={Double/debiased machine learning for treatment and structural parameters},
+  author={Chernozhukov, Victor and Chetverikov, Denis and Demirer, Mert and Duflo, Esther and Hansen, Christian and Newey, Whitney and Robins, James},
+  journal={The Econometrics Journal},
+  volume={21},
+  number={1},
+  pages={C1--C68},
+  year={2018},
+  doi={10.1111/ectj.12097}
+}
+
+@article{doubleml,
+  title={{DoubleML}: An Object-Oriented Implementation of Double Machine Learning in {R}},
+  author={Bach, Philipp and Kurz, Malte S. and Chernozhukov, Victor and Spindler, Martin and Klaassen, Sven},
+  journal={Journal of Statistical Software},
+  volume={108},
+  number={3},
+  pages={1--56},
+  year={2024},
+  doi={10.18637/jss.v108.i03}
+}
+
+@misc{econml,
+  title = {{EconML}: A Python Package for ML-Based Heterogeneous Treatment Effects Estimation},
+  author = {Keith Battocchi and Eleanor Dillon and Maggie Hei and Greg Lewis and Paul Oka and Miruna Oprescu and Vasilis Syrgkanis},
+  year = {2019},
+  note = {Version 0.x},
+  url = {https://github.com/py-why/EconML}
+}
+
+@misc{causalml,
+  title = {{CausalML}: Python Package for Causal Machine Learning},
+  author = {Huigang Chen and Totte Harinen and Jeong-Yoon Lee and Mike Yung and Zhenyu Zhao},
+  year = {2020},
+  eprint = {2002.11631},
+  archivePrefix = {arXiv},
+  doi = {10.48550/arXiv.2002.11631}
+}
+
+@Manual{r6_package,
+  title = {R6: Encapsulated Classes with Reference Semantics},
+  author = {Winston Chang},
+  year = {2014},
+  note = {R package},
+  url = {https://CRAN.R-project.org/package=R6},
+  doi = {10.32614/CRAN.package.R6}
+}
+
+@article{calonico2019nprobust,
+  title={{nprobust}: Nonparametric Kernel-Based Estimation and Robust Bias-Corrected Inference},
+  author={Calonico, Sebastian and Cattaneo, Matias D. and Farrell, Max H.},
+  journal={Journal of Statistical Software},
+  volume={91},
+  number={8},
+  pages={1--33},
+  year={2019},
+  doi={10.18637/jss.v091.i08}
+}
+
+@article{williamson2021nonparametric,
+  title={Nonparametric variable importance assessment using machine learning techniques},
+  author={Williamson, Brian D. and Gilbert, Peter B. and Carone, Marco and Simon, Noah},
+  journal={Biometrics},
+  volume={77},
+  number={1},
+  pages={9--22},
+  year={2021},
+  doi={10.1111/biom.13392}
+}
+
+@article{williamson2023general,
+  title={A General Framework for Inference on Algorithm-Agnostic Variable Importance},
+  author={Williamson, Brian D. and Gilbert, Peter B. and Simon, Noah R. and Carone, Marco},
+  journal={Journal of the American Statistical Association},
+  volume={118},
+  number={543},
+  pages={1645--1658},
+  year={2023},
+  doi={10.1080/01621459.2021.2003200}
+}
+
+@article{hernandez2013roc,
+  title={{ROC} curves for regression},
+  author={Hern{\'a}ndez-Orallo, Jos{\'e}},
+  journal={Pattern Recognition},
+  volume={46},
+  number={12},
+  pages={3395--3411},
+  year={2013},
+  doi={10.1016/j.patcog.2013.06.014}
 }
