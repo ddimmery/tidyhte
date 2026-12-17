@@ -131,35 +131,42 @@ of an experiment, <code><a href="../articles/experimental_analysis.html">vignett
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     penguins, penguins_raw</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Dropped 11 of 344 rows (3.2%) through listwise deletion.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 
+</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> estimating nuisance models [-----------------------------------] splits: 0 / 4</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Loading required package: nnls</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 
+</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> estimating nuisance models [========&gt;--------------------------] splits: 1 / 4</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 
+</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> estimating nuisance models [=================&gt;-----------------] splits: 2 / 4</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 
+</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> estimating nuisance models [=========================&gt;---------] splits: 3 / 4</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 
+</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> estimating nuisance models [===================================] splits: 4 / 4</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>                                                                               </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 
+                                                                              </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 
+</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Dropped 11 of 344 rows (3.2%) through listwise deletion.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Skipping diagnostic on .pseudo_outcome due to lack of model.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 11 × 5</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    estimand       term                   level                estimate std_error</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> MSE            body_mass_g            Control Response    <span style="text-decoration: underline;">99</span>762.      1.05<span style="color: #949494;">e</span>+4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> MSE            body_mass_g            Treatment Response  <span style="text-decoration: underline;">95</span>748.      1.01<span style="color: #949494;">e</span>+4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> SL risk        SL.glm.interaction_All Control Response   <span style="text-decoration: underline;">101</span>913.      1.41<span style="color: #949494;">e</span>+3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> SL risk        SL.glm_All             Control Response   <span style="text-decoration: underline;">103</span>644.      1.31<span style="color: #949494;">e</span>+3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> SL risk        SL.glm.interaction_All Treatment Response  <span style="text-decoration: underline;">98</span>304.      4.39<span style="color: #949494;">e</span>+3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> SL risk        SL.glm_All             Treatment Response <span style="text-decoration: underline;">101</span>149.      3.93<span style="color: #949494;">e</span>+3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> SL coefficient SL.glm.interaction_All Control Response        0.603   5.72<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> SL coefficient SL.glm_All             Control Response        0.397   5.72<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> SL coefficient SL.glm.interaction_All Treatment Response      0.815   3.60<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> SL coefficient SL.glm_All             Treatment Response      0.185   3.60<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> SATE           <span style="color: #BB0000;">NA</span>                     <span style="color: #BB0000;">NA</span>                     11.1     3.42<span style="color: #949494;">e</span>+1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> MSE            body_mass_g            Control Response      9.57<span style="color: #949494;">e</span>+4   9.38<span style="color: #949494;">e</span>+3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> MSE            body_mass_g            Treatment Response    1.13<span style="color: #949494;">e</span>+5   1.12<span style="color: #949494;">e</span>+4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> SL risk        SL.glm.interaction_All Control Response      9.78<span style="color: #949494;">e</span>+4   6.85<span style="color: #949494;">e</span>+3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> SL risk        SL.glm_All             Control Response      1.04<span style="color: #949494;">e</span>+5   6.49<span style="color: #949494;">e</span>+3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> SL risk        SL.glm.interaction_All Treatment Response    1.16<span style="color: #949494;">e</span>+5   6.80<span style="color: #949494;">e</span>+3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> SL risk        SL.glm_All             Treatment Response    1.18<span style="color: #949494;">e</span>+5   5.81<span style="color: #949494;">e</span>+3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> SL coefficient SL.glm.interaction_All Control Response      9.11<span style="color: #949494;">e</span><span style="color: #BB0000;">-1</span>   4.95<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> SL coefficient SL.glm_All             Control Response      8.93<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span>   4.95<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> SL coefficient SL.glm.interaction_All Treatment Response    6.62<span style="color: #949494;">e</span><span style="color: #BB0000;">-1</span>   9.67<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> SL coefficient SL.glm_All             Treatment Response    3.38<span style="color: #949494;">e</span><span style="color: #BB0000;">-1</span>   9.67<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> SATE           <span style="color: #BB0000;">NA</span>                     <span style="color: #BB0000;">NA</span>                    5.59<span style="color: #949494;">e</span>+1   3.45<span style="color: #949494;">e</span>+1</span>
 </code></pre></div>
     </div>
   </div>
@@ -174,7 +181,7 @@ of an experiment, <code><a href="../articles/experimental_analysis.html">vignett
 </div>
 
 <div class="pkgdown">
-  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.3.</p>
+  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
       </footer></div>
