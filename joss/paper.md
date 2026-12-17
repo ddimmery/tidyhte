@@ -70,7 +70,7 @@ R6 gives reference semantics and explicit inheritance, so configurations can be 
 
 `tidyhte` was developed in tandem with, and stress-tested by, the US 2020 Facebook and Instagram Election Study, a large-scale academic–industry collaboration that ran randomized experiments on Facebook and Instagram during the 2020 US presidential election. `tidyhte` was used to estimate heterogeneous effects in experimental studies from this project published in *Science* and *Nature* [@guess2023social; @guess2023reshares; @nyhan2023like]. These analyses estimated treatment effect heterogeneity across roughly ten moderators and dozens of outcomes. This many-outcome, many-moderator setting motivated the recipe design, and it showed that the package could deliver reproducible heterogeneity analyses at the scale of a major field experiment.
 
-The package has been on CRAN since 2023 and had been downloaded more than 23,000 times from the Posit CRAN mirror by December 2026. Its vignettes walk through complete experimental and observational analyses, providing templates that researchers can adapt directly.
+The package has been available on CRAN since August 2023. Its vignettes walk through complete experimental and observational analyses, providing templates that researchers can adapt directly.
 
 # AI usage disclosure
 
