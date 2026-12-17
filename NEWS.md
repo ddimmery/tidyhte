@@ -5,10 +5,11 @@
   prompts to install it if it is missing (via `rlang::check_installed()`). `vimp` is likewise only
   required when non-linear variable importance is requested.
 * Added `GLM_cfg`, a nuisance-model configuration backed by a single base-R `stats::glm`, which
-  requires no optional packages. `basic_config()` and the defaults of `HTE_cfg` fall back to it
-  when `SuperLearner` is not installed. Because a GLM is far less flexible than an ensemble, a
-  warning is emitted both when the fallback happens and whenever nuisance models are fit with a
-  `GLM_cfg`. Adding an `SL.*` learner with `add_*_model()` upgrades a `GLM_cfg` to an ensemble.
+  requires no optional packages. When `SuperLearner` is not installed, `basic_config()` and the
+  defaults of `HTE_cfg` first offer to install it (interactive sessions only, at most once per
+  session) and fall back to `GLM_cfg` if it is still unavailable. Because a GLM is far less
+  flexible than an ensemble, a warning is emitted both when the fallback happens and whenever
+  nuisance models are fit with a `GLM_cfg`. Adding an `SL.*` learner with `add_*_model()` upgrades a `GLM_cfg` to an ensemble.
 * `add_vimp()` now honours its `linear_only` argument (previously it was silently ignored). With
   the default `linear_only = FALSE` it now errors immediately if the effect model is not a
   `SuperLearner` ensemble, rather than failing in `estimate_QoI()` after all models are fit.

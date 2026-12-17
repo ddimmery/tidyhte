@@ -21,10 +21,13 @@
 #' `SL_risk`/`SL_coefs` diagnostics are requested, and (if `vimp` is installed)
 #' non-linear variable importance is requested.
 #'
-#' When `SuperLearner` is **not** installed, this function warns and falls
-#' back to `GLM_cfg`: a single base-R `stats::glm` per nuisance model, with
-#' `MSE`/`AUC` diagnostics and linear-only variable importance. This is a far
-#' less flexible model than an ensemble; install `SuperLearner` (and `vimp`) to
+#' When `SuperLearner`, `vimp` or `quadprog` is missing, an interactive session
+#' first offers to install them (at most once per session). If `SuperLearner`
+#' is still not installed (the offer was declined, installation failed, or the
+#' session is not interactive), this function warns and falls back to
+#' `GLM_cfg`: a single base-R `stats::glm` per nuisance model, with `MSE`/`AUC`
+#' diagnostics and linear-only variable importance. This is a far less flexible
+#' model than an ensemble; install `SuperLearner` (and `vimp`) to
 #' get the defaults described above. Adding a learner with
 #' `add_propensity_score_model()`, `add_outcome_model()` or `add_effect_model()`
 #' always upgrades that model to a `SuperLearner` ensemble and will prompt to
@@ -53,6 +56,12 @@
 #' @return `HTE_cfg` object
 #' @export
 basic_config <- function() {
+  # Offer (once per session, interactive sessions only) to install everything the
+  # default configuration uses; fall back with warnings for whatever is missing.
+  offer_install(
+    c("SuperLearner", "vimp", "quadprog"),
+    reason = "to use SuperLearner ensembles and non-linear variable importance in `basic_config()`."
+  )
   sl_present <- package_present("SuperLearner")
   if (!sl_present) warn_sl_fallback(linear_vimp = TRUE)
   trt_cfg <- default_model_cfg()

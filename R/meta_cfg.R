@@ -373,9 +373,10 @@ QoI_cfg <- R6::R6Class("QoI_cfg",
 #' the full configuration for a given HTE analysis. This includes how to estimate
 #' models and what Quantities of Interest to calculate based off those underlying models.
 #'
-#' When `SuperLearner` is not installed, the default model configurations fall
-#' back to `GLM_cfg` (a single base-R GLM) with a warning. Explicitly pass
-#' `Model_cfg` objects to control this.
+#' When `SuperLearner` is not installed, an interactive session first offers to
+#' install it (at most once per session). If it is still unavailable, the default
+#' model configurations fall back to `GLM_cfg` (a single base-R GLM) with a
+#' warning. Explicitly pass `Model_cfg` objects to control this.
 #' @examplesIf rlang::is_installed("SuperLearner")
 #' mcate_cfg <- MCATE_cfg$new(cfgs = list(x1 = Stratified_cfg$new(covariate = "x1")))
 #' pcate_cfg <- PCATE_cfg$new(
@@ -441,7 +442,12 @@ HTE_cfg <- R6::R6Class("HTE_cfg",
     ) {
       if (is.null(qoi)) qoi <- QoI_cfg$new()
       needs_default <- is.null(outcome) || is.null(treatment) || is.null(effect)
-      if (needs_default && !package_present("SuperLearner")) warn_sl_fallback()
+      if (needs_default) {
+        sl_ready <- offer_install(
+          "SuperLearner", reason = "to use SuperLearner ensembles as default models."
+        )
+        if (!sl_ready) warn_sl_fallback()
+      }
       if (is.null(outcome)) outcome <- default_model_cfg()
       if (is.null(treatment)) treatment <- default_model_cfg()
       if (is.null(effect)) effect <- default_model_cfg()

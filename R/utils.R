@@ -32,7 +32,7 @@ muffle_messages <- function(expr, ...) {
 soft_require <- function(package, load = FALSE, reason = NULL) {
   rlang::check_installed(package, reason = reason)
   if (load) {
-    try(attachNamespace(package), silent = TRUE)
+    for (pkg in package) try(attachNamespace(pkg), silent = TRUE)
   }
 }
 
@@ -42,23 +42,49 @@ package_present <- function(package) {
   rlang::is_installed(package)
 }
 
-#' Offer to install an optional package, returning whether it is now available.
-#'
-#' Unlike `soft_require()`, this never errors: in an interactive session the user
-#' is offered to install `package` (via `rlang::check_installed()`), and `FALSE`
-#' is returned if it is still unavailable afterwards (declined, or non-interactive).
 #' @noRd
 #' @keywords internal
-offer_install <- function(package, reason = NULL) {
-  if (package_present(package)) return(TRUE)
-  installed <- tryCatch(
-    {
-      soft_require(package, reason = reason)
-      TRUE
-    },
-    error = function(e) FALSE
-  )
-  installed && package_present(package)
+interactive_session <- function() {
+  rlang::is_interactive()
+}
+
+# Session-level state; `declined` records optional packages the user was offered
+# but did not install, so that they are not asked again in the same session.
+.tidyhte_state <- new.env(parent = emptyenv())
+
+#' Forget which optional packages the user declined to install this session.
+#' @noRd
+#' @keywords internal
+reset_install_prompts <- function() {
+  .tidyhte_state$declined <- character()
+  invisible()
+}
+
+#' Offer to install optional packages, returning whether they are all available.
+#'
+#' Unlike `soft_require()`, this never errors. In an interactive session, the
+#' user is offered (once, via `rlang::check_installed()`) to install whichever of
+#' `packages` are missing. Packages that are still missing afterwards (declined,
+#' or the installation failed) are remembered and not offered again during this
+#' session. Outside interactive sessions nobody is asked. Availability is checked
+#' again after installing rather than trusting that the installation succeeded.
+#' @param packages Character vector of package names.
+#' @param reason Passed to `rlang::check_installed()`; should start with "to".
+#' @return `TRUE` if every package in `packages` is installed afterwards.
+#' @noRd
+#' @keywords internal
+offer_install <- function(packages, reason = NULL) {
+  present <- function(pkgs) vapply(pkgs, package_present, logical(1), USE.NAMES = FALSE)
+  missing <- packages[!present(packages)]
+  if (length(missing) == 0) return(TRUE)
+  declined <- .tidyhte_state$declined
+  if (is.null(declined)) declined <- character()
+  to_offer <- setdiff(missing, declined)
+  if (length(to_offer) > 0 && interactive_session()) {
+    tryCatch(soft_require(to_offer, reason = reason), error = function(e) NULL)
+    .tidyhte_state$declined <- union(declined, to_offer[!present(to_offer)])
+  }
+  all(present(packages))
 }
 
 #' Warn that SuperLearner is unavailable and base-R GLMs will be used instead.

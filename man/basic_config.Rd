@@ -33,10 +33,13 @@ When the \code{SuperLearner} package is installed, the nuisance models start as
 \code{SL_risk}/\code{SL_coefs} diagnostics are requested, and (if \code{vimp} is installed)
 non-linear variable importance is requested.
 
-When \code{SuperLearner} is \strong{not} installed, this function warns and falls
-back to \code{GLM_cfg}: a single base-R \code{stats::glm} per nuisance model, with
-\code{MSE}/\code{AUC} diagnostics and linear-only variable importance. This is a far
-less flexible model than an ensemble; install \code{SuperLearner} (and \code{vimp}) to
+When \code{SuperLearner}, \code{vimp} or \code{quadprog} is missing, an interactive session
+first offers to install them (at most once per session). If \code{SuperLearner}
+is still not installed (the offer was declined, installation failed, or the
+session is not interactive), this function warns and falls back to
+\code{GLM_cfg}: a single base-R \code{stats::glm} per nuisance model, with \code{MSE}/\code{AUC}
+diagnostics and linear-only variable importance. This is a far less flexible
+model than an ensemble; install \code{SuperLearner} (and \code{vimp}) to
 get the defaults described above. Adding a learner with
 \code{add_propensity_score_model()}, \code{add_outcome_model()} or \code{add_effect_model()}
 always upgrades that model to a \code{SuperLearner} ensemble and will prompt to

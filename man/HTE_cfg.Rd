@@ -8,9 +8,10 @@
 the full configuration for a given HTE analysis. This includes how to estimate
 models and what Quantities of Interest to calculate based off those underlying models.
 
-When \code{SuperLearner} is not installed, the default model configurations fall
-back to \code{GLM_cfg} (a single base-R GLM) with a warning. Explicitly pass
-\code{Model_cfg} objects to control this.
+When \code{SuperLearner} is not installed, an interactive session first offers to
+install it (at most once per session). If it is still unavailable, the default
+model configurations fall back to \code{GLM_cfg} (a single base-R GLM) with a
+warning. Explicitly pass \code{Model_cfg} objects to control this.
 }
 \examples{
 \dontshow{if (rlang::is_installed("SuperLearner")) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}

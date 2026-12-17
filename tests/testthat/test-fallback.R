@@ -30,6 +30,37 @@ mock_missing <- function(..., .env = parent.frame()) {
   )
 }
 
+# Simulate an interactive session in which `missing` packages are not installed.
+# Offering to install them records the request; if `accept` is TRUE they then
+# count as installed, otherwise the offer fails like a declined prompt (or, with
+# `accept = NA`, "succeeds" without the package becoming available).
+# Returns an environment whose `offered` element lists each offer made.
+local_install_prompt <- function(missing, accept = FALSE, .env = parent.frame()) {
+  state <- new.env()
+  state$offered <- list()
+  state$installed <- character()
+  present <- function(package) !(package %in% missing) || package %in% state$installed
+  testthat::local_mocked_bindings(
+    interactive_session = function() TRUE,
+    package_present = present,
+    soft_require = function(package, load = FALSE, reason = NULL) {
+      if (all(vapply(package, present, logical(1)))) return(invisible())
+      state$offered <- c(state$offered, list(package))
+      if (isTRUE(accept)) {
+        state$installed <- c(state$installed, package)
+      } else if (isFALSE(accept)) {
+        rlang::abort("declined", class = "rlib_error_package_not_found")
+      }
+      invisible()
+    },
+    .package = "tidyhte",
+    .env = .env
+  )
+  reset_install_prompts()
+  do.call(base::on.exit, list(quote(reset_install_prompts()), add = TRUE), envir = .env)
+  state
+}
+
 test_that("basic_config falls back to GLMs with a warning when SuperLearner is absent", {
   mock_no_suggests()
   expect_warning(
@@ -141,15 +172,7 @@ test_that("the pipeline with a known propensity score and GLM models needs no AU
 })
 
 test_that("AUC diagnostic offers to install WeightedROC before degrading", {
-  mock_no_suggests()
-  offered <- character()
-  testthat::local_mocked_bindings(
-    soft_require = function(package, load = FALSE, reason = NULL) {
-      offered <<- c(offered, package)
-      rlang::abort("declined", class = "rlib_error_package_not_found")
-    },
-    .package = "tidyhte"
-  )
+  prompt <- local_install_prompt("WeightedROC")
   df <- dplyr::tibble(y = rbinom(100, 1, 0.5), p = rep(0.5, 100), w = rep(1, 100))
   attr(df, "weights") <- "w"
   expect_message(
@@ -157,7 +180,7 @@ test_that("AUC diagnostic offers to install WeightedROC before degrading", {
     "`WeightedROC` is not installed"
   )
   expect_null(result)
-  expect_equal(offered, "WeightedROC")
+  expect_equal(prompt$offered, list("WeightedROC"))
 })
 
 test_that("offer_install returns TRUE without prompting when the package is present", {
@@ -166,6 +189,87 @@ test_that("offer_install returns TRUE without prompting when the package is pres
     .package = "tidyhte"
   )
   expect_true(offer_install("rlang"))
+})
+
+test_that("offer_install never prompts outside interactive sessions", {
+  mock_no_suggests()
+  testthat::local_mocked_bindings(
+    interactive_session = function() FALSE,
+    soft_require = function(...) stop("should not be called"),
+    .package = "tidyhte"
+  )
+  reset_install_prompts()
+  on.exit(reset_install_prompts(), add = TRUE)
+  expect_false(offer_install(c("SuperLearner", "vimp")))
+  expect_length(.tidyhte_state$declined, 0)
+})
+
+test_that("offer_install asks once per session for all missing packages", {
+  prompt <- local_install_prompt(c("SuperLearner", "vimp"))
+  expect_false(offer_install(c("SuperLearner", "vimp", "rlang")))
+  expect_equal(prompt$offered, list(c("SuperLearner", "vimp")))
+  # A declined package is not offered again, but a new one still is.
+  expect_false(offer_install("SuperLearner"))
+  expect_false(offer_install(c("vimp", "SuperLearner")))
+  expect_length(prompt$offered, 1)
+  reset_install_prompts()
+  expect_false(offer_install("SuperLearner"))
+  expect_length(prompt$offered, 2)
+})
+
+test_that("offer_install re-checks availability after a failed installation", {
+  prompt <- local_install_prompt("SuperLearner", accept = NA)
+  expect_false(offer_install("SuperLearner"))
+  expect_false(offer_install("SuperLearner"))
+  expect_length(prompt$offered, 1)
+})
+
+test_that("offer_install returns TRUE once the packages are installed", {
+  prompt <- local_install_prompt(c("SuperLearner", "vimp"), accept = TRUE)
+  expect_true(offer_install(c("SuperLearner", "vimp")))
+  expect_true(offer_install("SuperLearner"))
+  expect_length(prompt$offered, 1)
+})
+
+test_that("basic_config offers to install, then falls back when declined", {
+  prompt <- local_install_prompt(c("SuperLearner", "vimp", "quadprog"))
+  expect_warning(cfg <- basic_config(), class = "tidyhte_warning_sl_fallback")
+  expect_equal(prompt$offered, list(c("SuperLearner", "vimp", "quadprog")))
+  checkmate::expect_r6(cfg$outcome, "GLM_cfg")
+  expect_true(cfg$qoi$vimp$linear)
+  # Not asked again this session, but still warned.
+  expect_warning(basic_config(), class = "tidyhte_warning_sl_fallback")
+  qoi <- QoI_cfg$new(ate = TRUE, diag = Diagnostics_cfg$new(ps = "MSE"))
+  expect_warning(HTE_cfg$new(qoi = qoi), class = "tidyhte_warning_sl_fallback")
+  expect_length(prompt$offered, 1)
+})
+
+test_that("basic_config uses ensembles after the offered installation succeeds", {
+  skip_if_no_vimp()
+  prompt <- local_install_prompt(c("SuperLearner", "vimp", "quadprog"), accept = TRUE)
+  expect_no_warning(cfg <- basic_config())
+  expect_equal(prompt$offered, list(c("SuperLearner", "vimp", "quadprog")))
+  for (slot in c("treatment", "outcome", "effect")) {
+    checkmate::expect_r6(cfg[[slot]], "SLEnsemble_cfg")
+  }
+  expect_false(cfg$qoi$vimp$linear)
+  expect_true("SL_risk" %in% cfg$qoi$diag$outcome)
+})
+
+test_that("HTE_cfg defaults offer to install SuperLearner, then fall back", {
+  prompt <- local_install_prompt("SuperLearner")
+  qoi <- QoI_cfg$new(ate = TRUE, diag = Diagnostics_cfg$new(ps = "MSE"))
+  expect_warning(cfg <- HTE_cfg$new(qoi = qoi), class = "tidyhte_warning_sl_fallback")
+  expect_equal(prompt$offered, list("SuperLearner"))
+  checkmate::expect_r6(cfg$effect, "GLM_cfg")
+  # No defaults needed, so no offer and no warning.
+  expect_no_warning(
+    HTE_cfg$new(
+      outcome = GLM_cfg$new(), treatment = GLM_cfg$new(), effect = GLM_cfg$new(), qoi = qoi
+    ),
+    class = "tidyhte_warning_sl_fallback"
+  )
+  expect_length(prompt$offered, 1)
 })
 
 test_that("basic_config uses linear VIMP when SuperLearner is absent even if vimp is present", {

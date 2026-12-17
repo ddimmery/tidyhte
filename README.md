@@ -132,9 +132,11 @@ loaded when used; `tidyhte` will prompt you to install them the first
 time they are needed:
 
 - `SuperLearner`: machine learning ensembles for the nuisance models
-  (`SLEnsemble_cfg`, `add_*_model()`). Without it, `basic_config()`
-  falls back (with a warning) to a single base-R `glm` per nuisance
-  model (`GLM_cfg`), which is far less flexible.
+  (`SLEnsemble_cfg`, `add_*_model()`). If it is missing,
+  `basic_config()` offers to install it in interactive sessions; if it
+  is still unavailable, it falls back (with a warning) to a single
+  base-R `glm` per nuisance model (`GLM_cfg`), which is far less
+  flexible.
 - `vimp` and `quadprog`: non-linear variable importance (`add_vimp()`
   with the default `linear_only = FALSE`).
 - `nprobust`: kernel-smoothed effect surfaces for continuous moderators
@@ -171,9 +173,11 @@ hte_cfg <- basic_config() %>%
 
 The `basic_config` includes a number of defaults: it starts off the
 SuperLearner ensembles for treatment, outcome and effect models with
-linear models (`"SL.glm"`). If `SuperLearner` is not installed, it
-instead warns and uses a single base-R `glm` for each of these models;
-adding any `SL.*` learner upgrades that model back to an ensemble.
+linear models (`"SL.glm"`). If `SuperLearner` is not installed, it first
+offers to install it (in interactive sessions); if it remains
+unavailable, it warns and uses a single base-R `glm` for each of these
+models; adding any `SL.*` learner upgrades that model back to an
+ensemble.
 
 # Running an Analysis
 
