@@ -74,7 +74,7 @@ The package has been available on CRAN since August 2023. Its vignettes walk thr
 
 # AI usage disclosure
 
-<!-- TODO: required by JOSS; to be completed by the authors. -->
+Versions of `tidyhte` released before August 2025 were developed without generative AI. Since then, Claude Code (Anthropic) has assisted with parts of the package's development, including refactoring, tests, continuous-integration configuration and documentation, and with drafting this manuscript. Models have included Claude 4-family models in 2025 (exact versions were not recorded) and Claude Fable 5.1 and Claude Opus 5.5 in 2026. All AI-assisted code was reviewed by the authors, with additional AI-assisted code review, and was checked against the package's test suite and R CMD check on Windows, macOS and Linux. The core test suite (99% line coverage) was written by the authors between 2021 and 2023, before any AI use. The methodology was checked by the second author. The authors reviewed and edited all AI-assisted text, verified all references, and made all design and methodological decisions.
 
 # Author contributions
 
