@@ -15,7 +15,9 @@ moderators with non-null importance.}
 
 \item{linear_only}{Logical indicating whether the variable importance should use only a single
 linear-only model. Variable importance measure will only be consistent for the population
-quantity if the true model of pseudo-outcomes is linear.}
+quantity if the true model of pseudo-outcomes is linear. Non-linear variable
+importance requires the optional \code{vimp} and \code{SuperLearner} packages;
+\code{linear_only = TRUE} requires neither.}
 }
 \value{
 Updated \code{HTE_cfg} object
@@ -23,10 +25,24 @@ Updated \code{HTE_cfg} object
 \description{
 This adds a variable importance quantity of interest to the outputs.
 }
+\details{
+Non-linear variable importance (the default here) needs the optional \code{vimp}
+and \code{quadprog} packages (you are offered to install them in an interactive
+session; otherwise this errors) and re-fits the effect model with
+\code{SuperLearner}, so the effect model must be a \code{SuperLearner} ensemble (see
+\code{\link[=add_effect_model]{add_effect_model()}}). That is checked when \code{\link[=produce_plugin_estimates]{produce_plugin_estimates()}}
+starts, before any model is fit, so the order of the recipe steps does not
+matter. \code{\link[=basic_config]{basic_config()}} uses \code{linear_only = TRUE}.
+}
 \examples{
 library("dplyr")
 basic_config() \%>\%
+   add_vimp(linear_only = TRUE) -> hte_cfg
+\dontshow{if (rlang::is_installed(c("SuperLearner", "vimp", "quadprog"))) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+basic_config() \%>\%
+   add_effect_model("SL.glm.interaction") \%>\%
    add_vimp(sample_splitting = FALSE) -> hte_cfg
+\dontshow{\}) # examplesIf}
 }
 \references{
 \itemize{

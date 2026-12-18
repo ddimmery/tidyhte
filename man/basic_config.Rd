@@ -23,10 +23,31 @@ be added using their respective helper functions provided as part
 of the Recipe API.
 
 To see an example analysis, read \code{vignette("experimental_analysis")} in the context
-of an experiment, \code{vignette("experimental_analysis")} for an observational study, or
+of an experiment, \code{vignette("observational_analysis")} for an observational study, or
 \code{vignette("methodological_details")} for a deeper dive under the hood.
 }
+\section{Default models and optional dependencies}{
+
+The default treatment, outcome and effect models are single base-R GLMs
+(\code{GLM_cfg}), whatever packages are installed, so a configuration always
+describes exactly what is run. They need no optional packages but are not
+flexible: a warning is emitted when an analysis fits them. Variable
+importance defaults to the linear-only estimator, and the diagnostics are
+\code{AUC} and \code{MSE} for the propensity score and \code{MSE} for the other models.
+
+Adding a learner with \code{add_propensity_score_model()}, \code{add_outcome_model()}
+or \code{add_effect_model()} replaces that default GLM with a \code{SuperLearner}
+ensemble (starting from the linear \code{"SL.glm"} learner) and requests its
+\code{SL_risk}/\code{SL_coefs} diagnostics. Anything that needs \code{SuperLearner}
+(ensembles, and non-linear variable importance via \code{add_vimp()}) errors if
+it is not installed; in an interactive session you are first offered to
+install it. The \code{AUC} diagnostic needs \code{WeightedROC}: it is offered when the
+analysis starts and, if unavailable, skipped with a message.
+}
+
 \examples{
+basic_config()
+\dontshow{if (rlang::is_installed(c("SuperLearner", "nprobust", "vimp", "quadprog"))) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library("dplyr")
 basic_config() \%>\%
    add_known_propensity_score("ps") \%>\%
@@ -41,6 +62,7 @@ basic_config() \%>\%
    add_moderator("Stratified", x2, x3) \%>\%
    add_moderator("KernelSmooth", x1, x4, x5) \%>\%
    add_vimp(sample_splitting = FALSE) -> hte_cfg
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=add_propensity_score_model]{add_propensity_score_model()}}, \code{\link[=add_known_propensity_score]{add_known_propensity_score()}},

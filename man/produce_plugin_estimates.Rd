@@ -26,14 +26,20 @@ conditional expectation of the control and treatment potential outcome surfaces
 (\code{.mu0_hat} and \code{.mu1_hat} respectively).
 }
 \details{
+Before any model is fit, the configuration is checked: non-linear variable
+importance without a \code{SuperLearner} effect model is an error, a warning is
+emitted if default (simple GLM) models are used, and in an interactive session
+\code{WeightedROC} is offered for installation if an AUC diagnostic is requested.
+See the "Default models and optional dependencies" section of \code{\link[=basic_config]{basic_config()}}.
+
 To see an example analysis, read \code{vignette("experimental_analysis")} in the context
 of an experiment, \code{vignette("experimental_analysis")} for an observational study, or
 \code{vignette("methodological_details")} for a deeper dive under the hood.
 }
 \examples{
+\dontshow{if (rlang::is_installed(c("palmerpenguins", "SuperLearner"))) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library("dplyr")
-if(require("palmerpenguins")) {
-data(package = 'palmerpenguins')
+data("penguins", package = "palmerpenguins")
 penguins$unitid = seq_len(nrow(penguins))
 penguins$propensity = rep(0.5, nrow(penguins))
 penguins$treatment = rbinom(nrow(penguins), 1, penguins$propensity)
@@ -46,7 +52,7 @@ make_splits(unitid, .num_splits = 4) \%>\%
 produce_plugin_estimates(outcome = body_mass_g, treatment = treatment, species, sex) \%>\%
 construct_pseudo_outcomes(body_mass_g, treatment) \%>\%
 estimate_QoI(species, sex)
-}
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=attach_config]{attach_config()}}, \code{\link[=make_splits]{make_splits()}}, \code{\link[=construct_pseudo_outcomes]{construct_pseudo_outcomes()}}, \code{\link[=estimate_QoI]{estimate_QoI()}}
