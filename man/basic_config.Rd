@@ -26,33 +26,23 @@ To see an example analysis, read \code{vignette("experimental_analysis")} in the
 of an experiment, \code{vignette("observational_analysis")} for an observational study, or
 \code{vignette("methodological_details")} for a deeper dive under the hood.
 }
-\section{Optional dependencies}{
+\section{Default models and optional dependencies}{
 
-The nuisance models start as \code{SLEnsemble_cfg} ensembles containing a single
-linear learner (\code{"SL.glm"}), with \code{SL_risk}/\code{SL_coefs} diagnostics and
-non-linear variable importance. These defaults need the optional
-\code{SuperLearner} (and, for variable importance, \code{vimp} and \code{quadprog}) packages.
+The default treatment, outcome and effect models are single base-R GLMs
+(\code{GLM_cfg}), whatever packages are installed, so a configuration always
+describes exactly what is run. They need no optional packages but are not
+flexible: a warning is emitted when an analysis fits them. Variable
+importance defaults to the linear-only estimator, and the diagnostics are
+\code{AUC} and \code{MSE} for the propensity score and \code{MSE} for the other models.
 
-\code{basic_config()} itself never prompts or warns. Whatever is still undecided
-because a package is missing is settled when \code{\link[=produce_plugin_estimates]{produce_plugin_estimates()}}
-starts, before any model is fit:
-\itemize{
-\item In an interactive session, it offers to install \code{SuperLearner}, then
-\code{vimp}/\code{quadprog}, then \code{WeightedROC} (for the AUC diagnostic). Each package
-is offered at most once per session.
-\item Default models whose package is still unavailable (declined, failed to
-install, or a non-interactive session) are fit as a single base-R
-\code{stats::glm} (\code{GLM_cfg}), which is the same linear model as the default
-single-learner ensemble, without the \verb{SL_*} diagnostics; one warning per
-analysis says so. Variable importance falls back to the linear-only
-estimator in the same way.
-}
-
-The configuration object itself is not changed, so installing a package
-later and re-running the analysis picks up the full defaults. Adding a
-learner with \code{add_propensity_score_model()}, \code{add_outcome_model()} or
-\code{add_effect_model()} is an explicit request for \code{SuperLearner}: it prompts
-to install it straight away and errors if it is unavailable.
+Adding a learner with \code{add_propensity_score_model()}, \code{add_outcome_model()}
+or \code{add_effect_model()} replaces that default GLM with a \code{SuperLearner}
+ensemble (starting from the linear \code{"SL.glm"} learner) and requests its
+\code{SL_risk}/\code{SL_coefs} diagnostics. Anything that needs \code{SuperLearner}
+(ensembles, and non-linear variable importance via \code{add_vimp()}) errors if
+it is not installed; in an interactive session you are first offered to
+install it. The \code{AUC} diagnostic needs \code{WeightedROC}: it is offered when the
+analysis starts and, if unavailable, skipped with a message.
 }
 
 \examples{

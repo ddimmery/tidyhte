@@ -178,10 +178,6 @@ VIMP_cfg <- R6::R6Class("VIMP_cfg",
     #' @field linear Logical indicating whether the variable importance
     #' assuming a linear model should be estimated.
     linear = FALSE,
-    #' @field auto Logical; `TRUE` when `linear` was chosen automatically (by
-    #' [basic_config()]) and should be revisited when the analysis runs, based
-    #' on which optional packages are available then.
-    auto = FALSE,
     #' @description
     #' Create a new `VIMP_cfg` object with specified model configuration.
     #' @param sample_splitting Logical indicating whether to use sample splitting
@@ -376,10 +372,9 @@ QoI_cfg <- R6::R6Class("QoI_cfg",
 #' the full configuration for a given HTE analysis. This includes how to estimate
 #' models and what Quantities of Interest to calculate based off those underlying models.
 #'
-#' Models that are not supplied default to a `SuperLearner` ensemble with a
-#' single linear learner. If `SuperLearner` is not installed, they are resolved
-#' when the analysis runs: see the "Optional dependencies" section of
-#' [basic_config()]. Explicitly pass `Model_cfg` objects to control this.
+#' Models that are not supplied default to a single base-R GLM (`GLM_cfg`),
+#' which requires no optional packages; a warning is emitted when such default
+#' models are fit. Pass `SLEnsemble_cfg` objects for flexible ensembles.
 #' @examplesIf rlang::is_installed("SuperLearner")
 #' mcate_cfg <- MCATE_cfg$new(cfgs = list(x1 = Stratified_cfg$new(covariate = "x1")))
 #' pcate_cfg <- PCATE_cfg$new(

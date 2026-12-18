@@ -132,11 +132,11 @@ loaded when used; `tidyhte` will prompt you to install them the first
 time they are needed:
 
 - `SuperLearner`: machine learning ensembles for the nuisance models
-  (`SLEnsemble_cfg`, `add_*_model()`). If it is missing when the
-  analysis runs, `produce_plugin_estimates()` offers to install it in
-  interactive sessions; if it is still unavailable, the default models
-  fall back (with a warning) to a single base-R `glm` each (`GLM_cfg`),
-  which is far less flexible.
+  (`SLEnsemble_cfg`, `add_*_model()`). Without it you can still use the
+  default models of `basic_config()`, which are single base-R GLMs
+  (`GLM_cfg`); anything that needs it (adding learners, non-linear
+  variable importance) offers to install it in interactive sessions and
+  errors otherwise.
 - `vimp` and `quadprog`: non-linear variable importance (`add_vimp()`
   with the default `linear_only = FALSE`).
 - `nprobust`: kernel-smoothed effect surfaces for continuous moderators
@@ -166,19 +166,19 @@ library(dplyr)
 hte_cfg <- basic_config() %>%
   add_propensity_score_model("SL.glmnet") %>%
   add_outcome_model("SL.glmnet") %>%
+  add_effect_model("SL.glmnet") %>%
   add_moderator("Stratified", x1, x2) %>%
   add_moderator("KernelSmooth", x3) %>%
   add_vimp(sample_splitting = FALSE)
 ```
 
-The `basic_config` includes a number of defaults: it starts off the
-SuperLearner ensembles for treatment, outcome and effect models with
-linear models (`"SL.glm"`). `basic_config()` never prompts: if
-`SuperLearner` is not installed, `produce_plugin_estimates()` offers to
-install it (in interactive sessions) before fitting anything, and
-otherwise warns once and fits a single base-R `glm` for each default
-model. The configuration itself is unchanged, so installing
-`SuperLearner` later and re-running gives the full defaults.
+The `basic_config` includes a number of defaults: the treatment, outcome
+and effect models are single base-R GLMs (`GLM_cfg`), whatever packages
+are installed, and a warning is emitted when an analysis fits these
+defaults. Adding a learner (as above) replaces that model with a
+`SuperLearner` ensemble starting from a linear model (`"SL.glm"`).
+Variable importance defaults to the linear-only estimator; `add_vimp()`
+requests the non-linear estimator, which needs an effect-model ensemble.
 
 # Running an Analysis
 

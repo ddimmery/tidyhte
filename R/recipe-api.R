@@ -15,30 +15,22 @@
 #' of an experiment, `vignette("observational_analysis")` for an observational study, or
 #' `vignette("methodological_details")` for a deeper dive under the hood.
 #'
-#' @section Optional dependencies:
-#' The nuisance models start as `SLEnsemble_cfg` ensembles containing a single
-#' linear learner (`"SL.glm"`), with `SL_risk`/`SL_coefs` diagnostics and
-#' non-linear variable importance. These defaults need the optional
-#' `SuperLearner` (and, for variable importance, `vimp` and `quadprog`) packages.
+#' @section Default models and optional dependencies:
+#' The default treatment, outcome and effect models are single base-R GLMs
+#' (`GLM_cfg`), whatever packages are installed, so a configuration always
+#' describes exactly what is run. They need no optional packages but are not
+#' flexible: a warning is emitted when an analysis fits them. Variable
+#' importance defaults to the linear-only estimator, and the diagnostics are
+#' `AUC` and `MSE` for the propensity score and `MSE` for the other models.
 #'
-#' `basic_config()` itself never prompts or warns. Whatever is still undecided
-#' because a package is missing is settled when [produce_plugin_estimates()]
-#' starts, before any model is fit:
-#' * In an interactive session, it offers to install `SuperLearner`, then
-#'   `vimp`/`quadprog`, then `WeightedROC` (for the AUC diagnostic). Each package
-#'   is offered at most once per session.
-#' * Default models whose package is still unavailable (declined, failed to
-#'   install, or a non-interactive session) are fit as a single base-R
-#'   `stats::glm` (`GLM_cfg`), which is the same linear model as the default
-#'   single-learner ensemble, without the `SL_*` diagnostics; one warning per
-#'   analysis says so. Variable importance falls back to the linear-only
-#'   estimator in the same way.
-#'
-#' The configuration object itself is not changed, so installing a package
-#' later and re-running the analysis picks up the full defaults. Adding a
-#' learner with `add_propensity_score_model()`, `add_outcome_model()` or
-#' `add_effect_model()` is an explicit request for `SuperLearner`: it prompts
-#' to install it straight away and errors if it is unavailable.
+#' Adding a learner with `add_propensity_score_model()`, `add_outcome_model()`
+#' or `add_effect_model()` replaces that default GLM with a `SuperLearner`
+#' ensemble (starting from the linear `"SL.glm"` learner) and requests its
+#' `SL_risk`/`SL_coefs` diagnostics. Anything that needs `SuperLearner`
+#' (ensembles, and non-linear variable importance via `add_vimp()`) errors if
+#' it is not installed; in an interactive session you are first offered to
+#' install it. The `AUC` diagnostic needs `WeightedROC`: it is offered when the
+#' analysis starts and, if unavailable, skipped with a message.
 #'
 #' @seealso [add_propensity_score_model()], [add_known_propensity_score()],
 #' [add_propensity_diagnostic()], [add_outcome_model()], [add_outcome_diagnostic()],
@@ -63,21 +55,13 @@
 #' @return `HTE_cfg` object
 #' @export
 basic_config <- function() {
-  # Defaults that depend on optional packages are marked `auto` and resolved when
-  # the analysis runs (see `resolve_hte_cfg()`), so this never prompts or warns.
-  vimp_cfg <- VIMP_cfg$new(sample_splitting = TRUE, linear_only = TRUE)
-  vimp_cfg$linear <- !(
-    package_present("SuperLearner") && package_present("vimp") && package_present("quadprog")
-  )
-  vimp_cfg$auto <- TRUE
-  sl_diags <- c("SL_risk", "SL_coefs")
   qoi_cfg <- QoI_cfg$new(
     ate = TRUE,
-    vimp = vimp_cfg,
+    vimp = VIMP_cfg$new(sample_splitting = TRUE, linear_only = TRUE),
     diag = Diagnostics_cfg$new(
-      ps = c("AUC", "MSE", sl_diags),
-      outcome = c("MSE", sl_diags),
-      effect = c("MSE", sl_diags)
+      ps = c("AUC", "MSE"),
+      outcome = c("MSE"),
+      effect = c("MSE")
     )
   )
   hte_cfg <- HTE_cfg$new(
@@ -92,8 +76,9 @@ basic_config <- function() {
 #' Coerce a model configuration to a SuperLearner ensemble
 #'
 #' Returns `cfg` unchanged if it is already an `SLEnsemble_cfg`; otherwise
-#' constructs a fresh `SLEnsemble_cfg` (prompting to install `SuperLearner` if
-#' it is missing), carrying over the `family` of a `GLM_cfg` if present.
+#' constructs a fresh `SLEnsemble_cfg` (which requires `SuperLearner`, offering
+#' to install it in interactive sessions and erroring otherwise), carrying over
+#' the `family` of a `GLM_cfg` if present.
 #' @noRd
 #' @keywords internal
 ensure_sl_ensemble <- function(cfg) {
@@ -102,6 +87,25 @@ ensure_sl_ensemble <- function(cfg) {
     return(SLEnsemble_cfg$new(family = cfg$family))
   }
   SLEnsemble_cfg$new()
+}
+
+#' Add a learner to one of the nuisance models of an `HTE_cfg`
+#'
+#' Upgrades the model in `slot` to a `SuperLearner` ensemble if needed. When it
+#' replaces the default GLM of `basic_config()`, the ensemble's `SL_risk` and
+#' `SL_coefs` diagnostics are requested too.
+#' @noRd
+#' @keywords internal
+add_learner <- function(hte_cfg, slot, diag_field, model_name, hps) {
+  was_default <- isTRUE(hte_cfg[[slot]]$is_default)
+  hte_cfg[[slot]] <- ensure_sl_ensemble(hte_cfg[[slot]])
+  hte_cfg[[slot]]$add_sublearner(model_name, hps)
+  if (was_default && !is.null(hte_cfg$qoi$diag)) {
+    diags <- hte_cfg$qoi$diag[[diag_field]]
+    new_diags <- setdiff(c("SL_risk", "SL_coefs"), diags)
+    hte_cfg$qoi$diag[[diag_field]] <- c(diags, new_diags)
+  }
+  invisible(hte_cfg)
 }
 
 #' Add an additional model to the propensity score ensemble
@@ -114,10 +118,12 @@ ensure_sl_ensemble <- function(cfg) {
 #' use `SuperLearner` naming conventions. A full list is available
 #' with `SuperLearner::listWrappers("SL")`
 #' @param ... Parameters over which to grid-search for this model class.
-#' @details If the current model is not a `SuperLearner` ensemble (e.g. a
-#' `GLM_cfg` fallback), it is replaced with a new `SLEnsemble_cfg`. This
-#' requires the optional `SuperLearner` package and will prompt to install it
-#' if it is missing.
+#' @details If the current model is not a `SuperLearner` ensemble (e.g. the
+#' default `GLM_cfg` of [basic_config()]), it is replaced with a new
+#' `SLEnsemble_cfg` starting from the linear `"SL.glm"` learner; replacing the
+#' default GLM also requests the `SL_risk` and `SL_coefs` diagnostics. This
+#' requires the optional `SuperLearner` package: in an interactive session you
+#' are offered to install it, and otherwise this errors.
 #' @return Updated `HTE_cfg` object
 #' @examplesIf rlang::is_installed("SuperLearner")
 #' library("dplyr")
@@ -127,9 +133,7 @@ ensure_sl_ensemble <- function(cfg) {
 add_propensity_score_model <- function(hte_cfg, model_name, ...) {
   hps <- rlang::dots_list(..., .named = TRUE)
   if (length(hps) == 0) hps <- NULL
-  hte_cfg$treatment <- ensure_sl_ensemble(hte_cfg$treatment)
-  hte_cfg$treatment$add_sublearner(model_name, hps)
-  invisible(hte_cfg)
+  add_learner(hte_cfg, "treatment", "ps", model_name, hps)
 }
 
 #' Uses a known propensity score
@@ -182,10 +186,12 @@ add_propensity_diagnostic <- function(hte_cfg, diag) {
 #' use `SuperLearner` naming conventions. A full list is available
 #' with `SuperLearner::listWrappers("SL")`
 #' @param ... Parameters over which to grid-search for this model class.
-#' @details If the current model is not a `SuperLearner` ensemble (e.g. a
-#' `GLM_cfg` fallback), it is replaced with a new `SLEnsemble_cfg`. This
-#' requires the optional `SuperLearner` package and will prompt to install it
-#' if it is missing.
+#' @details If the current model is not a `SuperLearner` ensemble (e.g. the
+#' default `GLM_cfg` of [basic_config()]), it is replaced with a new
+#' `SLEnsemble_cfg` starting from the linear `"SL.glm"` learner; replacing the
+#' default GLM also requests the `SL_risk` and `SL_coefs` diagnostics. This
+#' requires the optional `SuperLearner` package: in an interactive session you
+#' are offered to install it, and otherwise this errors.
 #' @return Updated `HTE_cfg` object
 #' @examplesIf rlang::is_installed("SuperLearner")
 #' library("dplyr")
@@ -195,9 +201,7 @@ add_propensity_diagnostic <- function(hte_cfg, diag) {
 add_outcome_model <- function(hte_cfg, model_name, ...) {
   hps <- rlang::dots_list(..., .named = TRUE)
   if (length(hps) == 0) hps <- NULL
-  hte_cfg$outcome <- ensure_sl_ensemble(hte_cfg$outcome)
-  hte_cfg$outcome$add_sublearner(model_name, hps)
-  invisible(hte_cfg)
+  add_learner(hte_cfg, "outcome", "outcome", model_name, hps)
 }
 
 #' Add an additional diagnostic to the outcome model
@@ -228,10 +232,12 @@ add_outcome_diagnostic <- function(hte_cfg, diag) {
 #' use `SuperLearner` naming conventions. A full list is available
 #' with `SuperLearner::listWrappers("SL")`
 #' @param ... Parameters over which to grid-search for this model class.
-#' @details If the current model is not a `SuperLearner` ensemble (e.g. a
-#' `GLM_cfg` fallback), it is replaced with a new `SLEnsemble_cfg`. This
-#' requires the optional `SuperLearner` package and will prompt to install it
-#' if it is missing.
+#' @details If the current model is not a `SuperLearner` ensemble (e.g. the
+#' default `GLM_cfg` of [basic_config()]), it is replaced with a new
+#' `SLEnsemble_cfg` starting from the linear `"SL.glm"` learner; replacing the
+#' default GLM also requests the `SL_risk` and `SL_coefs` diagnostics. This
+#' requires the optional `SuperLearner` package: in an interactive session you
+#' are offered to install it, and otherwise this errors.
 #' @return Updated `HTE_cfg` object
 #' @examplesIf rlang::is_installed("SuperLearner")
 #' library("dplyr")
@@ -241,9 +247,7 @@ add_outcome_diagnostic <- function(hte_cfg, diag) {
 add_effect_model <- function(hte_cfg, model_name, ...) {
   hps <- rlang::dots_list(..., .named = TRUE)
   if (length(hps) == 0) hps <- NULL
-  hte_cfg$effect <- ensure_sl_ensemble(hte_cfg$effect)
-  hte_cfg$effect$add_sublearner(model_name, hps)
-  invisible(hte_cfg)
+  add_learner(hte_cfg, "effect", "effect", model_name, hps)
 }
 
 #' Add an additional diagnostic to the effect model
@@ -331,12 +335,13 @@ add_moderator <- function(hte_cfg, model_type, ..., .model_arguments = NULL) {
 #' importance requires the optional `vimp` and `SuperLearner` packages;
 #' `linear_only = TRUE` requires neither.
 #' @details
-#' Non-linear variable importance re-fits the effect model with `SuperLearner`, so
-#' it requires the effect model to be a `SuperLearner` ensemble. This is checked
-#' when [produce_plugin_estimates()] starts, before any model is fit: if the
-#' effect model is then anything else (for example because `SuperLearner` is
-#' unavailable and the default effect model fell back to a `GLM_cfg`), the
-#' analysis stops with an error suggesting `linear_only = TRUE`.
+#' Non-linear variable importance (the default here) needs the optional `vimp`
+#' and `quadprog` packages (you are offered to install them in an interactive
+#' session; otherwise this errors) and re-fits the effect model with
+#' `SuperLearner`, so the effect model must be a `SuperLearner` ensemble (see
+#' [add_effect_model()]). That is checked when [produce_plugin_estimates()]
+#' starts, before any model is fit, so the order of the recipe steps does not
+#' matter. [basic_config()] uses `linear_only = TRUE`.
 #' @return Updated `HTE_cfg` object
 #' @references
 #' * Williamson, B. D., Gilbert, P. B., Carone, M., & Simon, N. (2021).
@@ -351,6 +356,7 @@ add_moderator <- function(hte_cfg, model_type, ..., .model_arguments = NULL) {
 #'    add_vimp(linear_only = TRUE) -> hte_cfg
 #' @examplesIf rlang::is_installed(c("SuperLearner", "vimp", "quadprog"))
 #' basic_config() %>%
+#'    add_effect_model("SL.glm.interaction") %>%
 #'    add_vimp(sample_splitting = FALSE) -> hte_cfg
 #' @export
 add_vimp <- function(hte_cfg, sample_splitting = TRUE, linear_only = FALSE) {

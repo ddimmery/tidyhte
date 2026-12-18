@@ -121,9 +121,7 @@ Constant_cfg <- R6::R6Class("Constant_cfg",
 #' @description
 #' `GLM_cfg` is a configuration class for estimating a nuisance model with a
 #' single generalized linear model fit with `stats::glm.fit`. It requires no
-#' optional packages and is what the default models of `basic_config()` and
-#' `HTE_cfg` fall back to when `SuperLearner` is not available at the time
-#' [produce_plugin_estimates()] runs.
+#' optional packages and is the default model in [basic_config()] and `HTE_cfg`.
 #'
 #' This is a deliberately simple model: there is no model selection, no
 #' regularization and no ensembling. Estimates of heterogeneous treatment effects
@@ -145,10 +143,10 @@ GLM_cfg <- R6::R6Class("GLM_cfg",
     #' @field model_class The class of the model, required for all classes
     #' which inherit from `Model_cfg`.
     model_class = "GLM",
-    #' @field auto Logical; `TRUE` for a default model created because
-    #' `SuperLearner` was not installed. Such a model is replaced by the default
-    #' `SLEnsemble_cfg` if `SuperLearner` is available when the analysis runs.
-    auto = FALSE,
+    #' @field is_default Logical; `TRUE` for the default model created by
+    #' [basic_config()] or `HTE_cfg`, which triggers a warning when it is fit.
+    #' Explicitly constructed `GLM_cfg` objects do not warn.
+    is_default = FALSE,
 
     #' @description
     #' Create a new `GLM_cfg` object.
@@ -164,20 +162,15 @@ GLM_cfg <- R6::R6Class("GLM_cfg",
 
 #' Default nuisance-model configuration
 #'
-#' Returns a `SLEnsemble_cfg` when `SuperLearner` is installed and otherwise a
-#' `GLM_cfg` marked `auto`, which `resolve_hte_cfg()` revisits when the analysis
-#' runs (offering to install `SuperLearner`, and warning if it falls back). This
-#' function never prompts or warns.
+#' Always a `GLM_cfg` marked `is_default`, whatever packages are installed, so
+#' that a configuration means the same thing everywhere. Never prompts or warns;
+#' a warning is emitted when default models are fit (see `warn_default_models()`).
 #' @noRd
 #' @keywords internal
 default_model_cfg <- function(family = stats::gaussian()) {
-  if (package_present("SuperLearner")) {
-    SLEnsemble_cfg$new(family = family)
-  } else {
-    cfg <- GLM_cfg$new(family = family)
-    cfg$auto <- TRUE
-    cfg
-  }
+  cfg <- GLM_cfg$new(family = family)
+  cfg$is_default <- TRUE
+  cfg
 }
 
 

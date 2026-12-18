@@ -6,17 +6,18 @@
   required when non-linear variable importance is requested.
 * Added `GLM_cfg`, a nuisance-model configuration backed by a single base-R `stats::glm`, which
   requires no optional packages.
-* Defaults that need optional packages are settled when `produce_plugin_estimates()` starts, not
-  when the configuration is built: `basic_config()` and `HTE_cfg$new()` never prompt or warn. In
-  interactive sessions, `produce_plugin_estimates()` offers to install `SuperLearner`, then
-  `vimp`/`quadprog`, then `WeightedROC` (each at most once per session). Default models whose
-  package is unavailable are fit as a `GLM_cfg` (the same linear model as the default
-  single-learner ensemble) with one warning per analysis, and default variable importance falls
-  back to the linear-only estimator. The configuration object is not modified, so installing a
-  package later and re-running picks up the full defaults.
+* **Changed defaults:** the default treatment, outcome and effect models of `basic_config()` and
+  `HTE_cfg$new()` are now `GLM_cfg` (previously a `SuperLearner` ensemble containing only
+  `SL.glm`, which fits the same linear model), whatever packages are installed, so a configuration
+  always describes exactly what is run. A warning is emitted when an analysis fits these default
+  models. `basic_config()` now requests linear-only variable importance and no longer requests
+  `SL_risk`/`SL_coefs` diagnostics up front; adding a learner to a default model with
+  `add_*_model()` turns it into a `SuperLearner` ensemble and requests those diagnostics.
+* Anything that needs `SuperLearner` (adding learners, non-linear variable importance) errors if it
+  is missing, after offering to install it in interactive sessions.
 * `add_vimp()` now honours its `linear_only` argument (previously it was silently ignored).
   Non-linear variable importance without a `SuperLearner` effect model is reported as a
-  configuration error before any model is fit.
+  configuration error when `produce_plugin_estimates()` starts, before any model is fit.
 * `add_effect_model()` now upgrades a non-ensemble effect model to an `SLEnsemble_cfg`, matching
   `add_propensity_score_model()` and `add_outcome_model()`.
 * Diagnostics that cannot be computed (`SL_risk`/`SL_coefs` on non-`SuperLearner` models, `AUC` on

@@ -26,11 +26,11 @@ conditional expectation of the control and treatment potential outcome surfaces
 (\code{.mu0_hat} and \code{.mu1_hat} respectively).
 }
 \details{
-Before any model is fit, defaults that depend on optional packages are settled:
-in an interactive session this may offer to install \code{SuperLearner}, \code{vimp}/\code{quadprog}
-or \code{WeightedROC}, and default models fall back to a base-R GLM (with a warning) if
-\code{SuperLearner} is unavailable. See the "Optional dependencies" section of
-\code{\link[=basic_config]{basic_config()}}.
+Before any model is fit, the configuration is checked: non-linear variable
+importance without a \code{SuperLearner} effect model is an error, a warning is
+emitted if default (simple GLM) models are used, and in an interactive session
+\code{WeightedROC} is offered for installation if an AUC diagnostic is requested.
+See the "Default models and optional dependencies" section of \code{\link[=basic_config]{basic_config()}}.
 
 To see an example analysis, read \code{vignette("experimental_analysis")} in the context
 of an experiment, \code{vignette("experimental_analysis")} for an observational study, or

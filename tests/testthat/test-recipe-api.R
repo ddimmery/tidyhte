@@ -7,19 +7,6 @@ test_that("basic config shortcut", {
   checkmate::expect_r6(cfg$qoi$vimp, "VIMP_cfg")
 })
 
-test_that("basic config uses SuperLearner ensembles when available", {
-  skip_if_no_superlearner()
-  expect_no_warning(cfg <- basic_config(), class = "tidyhte_warning_sl_fallback")
-  for (slot in c("treatment", "outcome", "effect")) {
-    checkmate::expect_r6(cfg[[slot]], "SLEnsemble_cfg")
-    expect_equal(cfg[[slot]]$SL.library, "SL.glm")
-  }
-  expect_true(all(c("SL_risk", "SL_coefs") %in% cfg$qoi$diag$ps))
-  expect_true(all(c("SL_risk", "SL_coefs") %in% cfg$qoi$diag$outcome))
-  expect_true(all(c("SL_risk", "SL_coefs") %in% cfg$qoi$diag$effect))
-  expect_equal(cfg$qoi$vimp$linear, !rlang::is_installed(c("vimp", "quadprog")))
-})
-
 cfg <- suppressWarnings(basic_config())
 
 test_that("recipe manipulations on ps", {

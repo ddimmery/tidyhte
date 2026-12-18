@@ -176,13 +176,14 @@ Downstream analyses will then take weights into account appropriately.
 # Recipe API
 
 In order to build up definitions around how HTE should be estimated, `tidyhte` provides an API to progressively build up a configuration object.
-A `basic_config` function creates a bare-bones configuration consisting of only linear models for the respective nuisance functions and a number of diagnostics.
+A `basic_config` function creates a bare-bones configuration consisting of only linear models (single base-R GLMs) for the respective nuisance functions and a number of diagnostics. Adding learners replaces a model with a `SuperLearner` ensemble; non-linear variable importance (`add_vimp()`) needs such an ensemble for the effect model.
 
 
 ```{r cfg}
 cfg <- basic_config() %>%
   add_known_propensity_score("propensity_score") %>%
   add_outcome_model("SL.glmnet", alpha = c(0.0, 1.0)) %>%
+  add_effect_model("SL.glmnet", alpha = c(0.0, 1.0)) %>%
   add_moderator("Stratified", species, island, sex, year) %>%
   add_moderator("KernelSmooth", bill_length_mm, bill_depth_mm, flipper_length_mm) %>%
   add_vimp(sample_splitting = FALSE)

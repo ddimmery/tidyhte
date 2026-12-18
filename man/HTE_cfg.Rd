@@ -8,10 +8,9 @@
 the full configuration for a given HTE analysis. This includes how to estimate
 models and what Quantities of Interest to calculate based off those underlying models.
 
-Models that are not supplied default to a \code{SuperLearner} ensemble with a
-single linear learner. If \code{SuperLearner} is not installed, they are resolved
-when the analysis runs: see the "Optional dependencies" section of
-\code{\link[=basic_config]{basic_config()}}. Explicitly pass \code{Model_cfg} objects to control this.
+Models that are not supplied default to a single base-R GLM (\code{GLM_cfg}),
+which requires no optional packages; a warning is emitted when such default
+models are fit. Pass \code{SLEnsemble_cfg} objects for flexible ensembles.
 }
 \examples{
 \dontshow{if (rlang::is_installed("SuperLearner")) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}

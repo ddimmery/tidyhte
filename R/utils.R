@@ -87,56 +87,33 @@ offer_install <- function(packages, reason = NULL) {
   all(present(packages))
 }
 
-#' Warn that SuperLearner is unavailable and base-R GLMs will be used instead.
-#' @param models Names of the default models that fall back to a GLM.
-#' @param linear_vimp Whether default variable importance also falls back to
-#' the linear-only estimator.
+#' Warn that default (simple GLM) nuisance models are about to be fit.
+#' @param models Names of the models that are the default `GLM_cfg`.
 #' @noRd
 #' @keywords internal
-warn_sl_fallback <- function(models = c("treatment", "outcome", "effect"), linear_vimp = FALSE) {
+warn_default_models <- function(models) {
+  if (length(models) == 0) return(invisible(NULL))
   rlang::warn(
     c(
       paste0(
-        "`SuperLearner` is not installed, so the default ",
-        paste0("`", models, "`", collapse = ", "),
+        "The ", paste0("`", models, "`", collapse = ", "),
         " model", if (length(models) > 1) "s are" else " is",
-        " fit with a simple base-R GLM."
+        " the default: a single base-R GLM (`GLM_cfg`)."
       ),
-      "!" = paste(
-        "A single GLM is not a flexible ensemble. It is the same linear model as the default",
-        "single-learner ensemble, but flexible learners need `SuperLearner`."
-      ),
-      "!" = if (linear_vimp) "Variable importance will use the linear-only estimator.",
-      "i" = paste(
-        "Run `install.packages(\"SuperLearner\")`, add learners with `add_*_model()`",
-        "and re-run the analysis to use ensembles."
+      "!" = "A single GLM is not a flexible model; results rely on it being correctly specified.",
+      "i" = paste0(
+        "Add learners with `add_propensity_score_model()`, `add_outcome_model()` or ",
+        "`add_effect_model()` to use a SuperLearner ensemble",
+        if (package_present("SuperLearner")) {
+          "."
+        } else {
+          " (requires `install.packages(\"SuperLearner\")`)."
+        }
       )
     ),
-    class = "tidyhte_warning_sl_fallback"
+    class = "tidyhte_warning_default_model"
   )
-}
-
-#' Warn that variable importance falls back to the linear-only estimator.
-#' @noRd
-#' @keywords internal
-warn_vimp_fallback <- function() {
-  rlang::warn(
-    c(
-      paste(
-        "`vimp` or `quadprog` is not installed, so variable importance",
-        "will use the linear-only estimator."
-      ),
-      "!" = paste(
-        "This compares nested linear models of the pseudo-outcome without sample splitting;",
-        "it is only consistent if the true effect model is linear."
-      ),
-      "i" = paste(
-        "Run `install.packages(c(\"vimp\", \"quadprog\"))` for non-parametric",
-        "variable importance."
-      )
-    ),
-    class = "tidyhte_warning_vimp_fallback"
-  )
+  invisible(NULL)
 }
 
 #' @noRd
