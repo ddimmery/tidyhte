@@ -1,5 +1,6 @@
 # tidyhte (current)
 
+* Fixed `StratifiedPredictor` point estimates ignoring case weights while standard errors used them (#15).
 * Refactored diagnostics calculation.
 * Fixed lint warnings (including switching project to 2-space tabs)
 

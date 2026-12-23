@@ -218,7 +218,7 @@ StratifiedPredictor <- R6::R6Class("StratifiedPredictor",
       ) %>%
         dplyr::group_by(x) %>%
         dplyr::summarize(
-          estimate = weighted.mean(y),
+          estimate = stats::weighted.mean(y, w = weights),
           std_error = clustered_se_of_mean(y, cluster, weights = weights),
           sample_size = length(unique(cluster))
         )

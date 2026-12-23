@@ -160,3 +160,17 @@ test_that("Check results data", {
     )
   )
 })
+
+test_that("Stratified MCATEs use weights", {
+  mcate_x2 <- E$results %>%
+    dplyr::filter(estimand == "MCATE", term == "x2")
+  expected <- E$data4 %>%
+    dplyr::group_by(level = as.character(x2)) %>%
+    dplyr::summarize(
+      expected = stats::weighted.mean(.pseudo_outcome, w),
+      .groups = "drop"
+    )
+  joined <- dplyr::inner_join(mcate_x2, expected, by = "level")
+  expect_equal(nrow(joined), nlevels(E$data4$x2))
+  expect_equal(joined$estimate, joined$expected)
+})
