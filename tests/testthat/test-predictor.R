@@ -59,3 +59,31 @@ test_that("SL_predictor gives expected output", {
   expect_true(all(!is.na(o$x)))
   expect_equal(o$x, df$x1, ignore_attr = TRUE)
 })
+
+test_that("StratifiedPredictor uses weights for point estimates", {
+  df <- dplyr::tibble(
+    uid = 1:6,
+    x = factor(c("a", "a", "a", "b", "b", "b")),
+    y = c(1, 2, 10, 1, 2, 10),
+    w = c(1, 1, 10, 10, 1, 1)
+  )
+  attr(df, "identifier") <- "uid"
+  data <- Model_data$new(df, y, x, .weight_col = w)
+  pred <- predictor_factory(Stratified_cfg$new("x"))
+  pred$fit(data)
+
+  expected_a <- stats::weighted.mean(c(1, 2, 10), c(1, 1, 10))
+  expected_b <- stats::weighted.mean(c(1, 2, 10), c(10, 1, 1))
+
+  out <- pred$predict(data)
+  expect_equal(out$estimate[out$x == "a"], expected_a)
+  expect_equal(out$estimate[out$x == "b"], expected_b)
+
+  out_se <- pred$predict_se(data)
+  expect_equal(out_se$estimate[out_se$x == "a"], expected_a)
+  expect_equal(out_se$estimate[out_se$x == "b"], expected_b)
+  expect_equal(
+    out_se$std_error[out_se$x == "a"],
+    clustered_se_of_mean(c(1, 2, 10), 1:3, weights = c(1, 1, 10))
+  )
+})
