@@ -4,7 +4,15 @@
 \alias{fit_plugin_Y}
 \title{Fits a T-learner using the appropriate settings}
 \usage{
-fit_plugin_Y(full_data, weight_col, y_col, a_col, ..., .Model_cfg)
+fit_plugin_Y(
+  full_data,
+  weight_col,
+  y_col,
+  a_col,
+  ...,
+  .Model_cfg,
+  .xlev = NULL
+)
 }
 \arguments{
 \item{full_data}{The full dataset of interest for the modelling problem.}
@@ -18,6 +26,9 @@ fit_plugin_Y(full_data, weight_col, y_col, a_col, ..., .Model_cfg)
 \item{...}{The unquoted names of covariates to use in the model.}
 
 \item{.Model_cfg}{A \code{Model_cfg} object configuring the appropriate model type to use.}
+
+\item{.xlev}{A named list of the levels of categorical covariates in the full dataset,
+passed on to \code{Model_data}.}
 }
 \value{
 A list with two elements, \code{mu1} and \code{mu0} corresponding to the models fit to

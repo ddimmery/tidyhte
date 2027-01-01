@@ -22,6 +22,9 @@ FX.Predictor <- R6::R6Class("FX.Predictor",
     #' @field model_class The model class (in the sense of `Model_cfg`). For instance,
     #' a SuperLearner model will have model class "SL".
     model_class = character(),
+    #' @field xlevels A named list of the levels of categorical covariates in the data
+    #' the models were fit on, used to encode data for prediction identically.
+    xlevels = NULL,
     #' @description
     #' `FX.predictor` is a class which simplifies the management of a set of cross-fit
     #' prediction models of treatment effects and provides the ability to get the "partial"
@@ -32,12 +35,17 @@ FX.Predictor <- R6::R6Class("FX.Predictor",
     #' space. If this is larger than the sample size, then the whole dataset will be used.
     #' @param covariates The unquoted names of the covariates.
     #' @param model_class The model class (in the sense of `Model_cfg`).
-    initialize = function(models, num_splits, num_mc_samples, covariates, model_class) {
+    #' @param xlevels A named list of the levels of categorical covariates in the data
+    #' the models were fit on.
+    initialize = function(
+      models, num_splits, num_mc_samples, covariates, model_class, xlevels = NULL
+    ) {
       self$models <- models
       self$num_splits <- num_splits
       self$num_mc_samples <- num_mc_samples
       self$covariates <- covariates
       self$model_class <- model_class
+      self$xlevels <- xlevels
     },
     #' @description
     #' Predicts the PCATE surface over a particular covariate, returning a tibble with
@@ -66,7 +74,9 @@ FX.Predictor <- R6::R6Class("FX.Predictor",
       result <- rep(NA_real_, nrow(data_aggregated))
       for (split_id in seq(self$num_splits)) {
         folds <- split_data(data_aggregated, split_id)
-        pred_data <- Model_data$new(folds$holdout, NULL, !!!self$covariates)
+        pred_data <- Model_data$new(
+          folds$holdout, NULL, !!!self$covariates, .xlev = self$xlevels
+        )
         result[folds$in_holdout] <- self$models[[split_id]]$predict(pred_data)$estimate
       }
       o <- dplyr::tibble(
@@ -101,6 +111,8 @@ fit_fx_predictor <- function(full_data, weights, psi_col, ...,
   dots <- rlang::enexprs(...)
 
   num_splits <- max(full_data$.split_id)
+  # Levels come from the full data so that every fold is encoded identically.
+  xlev <- feature_levels(dplyr::select(full_data, !!!dots))
   fx_models <- list()
   SL_coefs <- list(
     fx = list()
@@ -118,10 +130,10 @@ fit_fx_predictor <- function(full_data, weights, psi_col, ...,
     folds <- split_data(full_data, split_id)
     fx_model <- fit_effect(
       folds$train, {{ weights }}, {{ psi_col }}, !!!dots,
-      .Model_cfg = .Model_cfg
+      .Model_cfg = .Model_cfg, .xlev = xlev
     )
     fx_models[[split_id]] <- fx_model$fx
-    pred_data <- Model_data$new(folds$holdout, NULL, !!!dots)
+    pred_data <- Model_data$new(folds$holdout, NULL, !!!dots, .xlev = xlev)
     fx_hat[folds$in_holdout] <- fx_model$fx$predict(pred_data)$estimate
 
     if (.Model_cfg$model_class == "SL") {
@@ -143,7 +155,8 @@ fit_fx_predictor <- function(full_data, weights, psi_col, ...,
     num_splits = num_splits,
     num_mc_samples = .pcate.cfg$num_mc_samples,
     covariates = dots,
-    model_class = .Model_cfg$model_class
+    model_class = .Model_cfg$model_class,
+    xlevels = xlev
   )
 
   if (.Model_cfg$model_class == "SL") {

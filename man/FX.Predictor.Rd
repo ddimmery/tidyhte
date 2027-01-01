@@ -33,6 +33,9 @@ If num_mc_samples is larger than the sample size, then the entire dataset will b
 
 \item{\code{model_class}}{The model class (in the sense of \code{Model_cfg}). For instance,
 a SuperLearner model will have model class "SL".}
+
+\item{\code{xlevels}}{A named list of the levels of categorical covariates in the data
+the models were fit on, used to encode data for prediction identically.}
 }
 \if{html}{\out{</div>}}
 }
@@ -52,7 +55,14 @@ a SuperLearner model will have model class "SL".}
 prediction models of treatment effects and provides the ability to get the "partial"
 effects of particular covariates.
 \subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{FX.Predictor$new(models, num_splits, num_mc_samples, covariates, model_class)}\if{html}{\out{</div>}}
+\if{html}{\out{<div class="r">}}\preformatted{FX.Predictor$new(
+  models,
+  num_splits,
+  num_mc_samples,
+  covariates,
+  model_class,
+  xlevels = NULL
+)}\if{html}{\out{</div>}}
 }
 
 \subsection{Arguments}{
@@ -68,6 +78,9 @@ space. If this is larger than the sample size, then the whole dataset will be us
 \item{\code{covariates}}{The unquoted names of the covariates.}
 
 \item{\code{model_class}}{The model class (in the sense of \code{Model_cfg}).}
+
+\item{\code{xlevels}}{A named list of the levels of categorical covariates in the data
+the models were fit on.}
 }
 \if{html}{\out{</div>}}
 }

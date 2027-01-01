@@ -43,6 +43,49 @@ split_data <- function(data, split_id) {
   HTEFold$new(data, split_id)
 }
 
+#' Levels of the categorical columns of a dataframe
+#'
+#' Records the levels of every categorical (character, logical or factor) column, so
+#' that the encoding of a full dataset can be re-applied to any subset of it.
+#' @param data A dataframe of features.
+#' @return A named list with a character vector of levels for each categorical column.
+#' @keywords internal
+feature_levels <- function(data) {
+  lvls <- lapply(data, function(x) {
+    if (is.factor(x)) {
+      levels(x)
+    } else if (is.character(x) || is.logical(x)) {
+      levels(factor(x))
+    }
+  })
+  lvls[!vapply(lvls, is.null, logical(1))]
+}
+
+#' Encode the categorical columns of a dataframe with fixed levels
+#'
+#' Converts categorical columns to factors with the supplied levels, so that
+#' `stats::model.matrix` produces the same columns whichever values are present.
+#' @param data A dataframe of features.
+#' @param xlev A named list of levels, as returned by `feature_levels`.
+#' @return `data` with the columns named in `xlev` converted to factors.
+#' @keywords internal
+encode_features <- function(data, xlev) {
+  for (nm in names(xlev)) {
+    x <- data[[nm]]
+    lvls <- xlev[[nm]]
+    if (is.factor(x) && identical(levels(x), lvls)) next
+    unseen <- setdiff(unique(as.character(x[!is.na(x)])), lvls)
+    if (length(unseen) > 0) {
+      abort_data(paste0(
+        "Column `", nm, "` has values which are not among its known levels: ",
+        paste0("'", unseen, "'", collapse = ", "), "."
+      ))
+    }
+    data[[nm]] <- factor(as.character(x), levels = lvls, ordered = is.ordered(x))
+  }
+  data
+}
+
 #' R6 class to represent data to be used in estimating a model
 #'
 #' This class provides consistent names and interfaces to data which will
@@ -56,6 +99,9 @@ Model_data <- R6::R6Class("Model_data", list(
   #' @field features The matrix representation of the data to be used for model fitting.
   #' Constructed using `stats::model.matrix`.
   features = NULL,
+  #' @field xlevels A named list of the levels used to encode each categorical
+  #' (character, logical or factor) feature in `features`.
+  xlevels = NULL,
   #' @field model_frame The data-frame representation of the data as constructed by
   #' `stats::model.frame`.
   model_frame = NULL,
@@ -75,6 +121,11 @@ Model_data <- R6::R6Class("Model_data", list(
   #' @param ... The unquoted names of features to use in the model.
   #' @param .weight_col The unquoted name of the column to use as case-weights
   #' in subsequent models.
+  #' @param .xlev An optional named list giving the levels of categorical features, as
+  #' stored in the `xlevels` field of another `Model_data`. Supply the levels of the full
+  #' dataset when `data` is a subset of it (e.g. a cross-fitting fold), so that every
+  #' subset is encoded with the same columns. Features without an entry use the levels
+  #' found in `data`.
   #' @return A `Model_data` object.
   #' @examples
   #' library("dplyr")
@@ -89,20 +140,25 @@ Model_data <- R6::R6Class("Model_data", list(
   #' )
   #' df <- make_splits(df, uid, .num_splits = 5)
   #' data <- Model_data$new(df, y, x1, x2, x3)
-  initialize = function(data, label_col, ..., .weight_col = NULL) {
+  initialize = function(data, label_col, ..., .weight_col = NULL, .xlev = NULL) {
     label_col <- rlang::enexpr(label_col)
     .weight_col <- rlang::enexpr(.weight_col)
     dots <- rlang::enexprs(...)
 
     self$label <- unlist(dplyr::select(data, {{ label_col }}))
-    self$features <- model.matrix(~. + 0, data = dplyr::select(data, !!!dots))
+    feature_data <- dplyr::select(data, !!!dots)
+    xlev <- feature_levels(feature_data)
+    known <- intersect(names(xlev), names(.xlev))
+    xlev[known] <- .xlev[known]
+    self$xlevels <- xlev
+    self$features <- model.matrix(~. + 0, data = encode_features(feature_data, xlev))
     if (is.null(.weight_col)) {
       self$weights <- rep(1, length(self$label))
     } else {
       self$weights <- unlist(dplyr::select(data, {{ .weight_col }}))
       self$weights <- self$weights / sum(self$weights) * length(self$weights)
     }
-    self$model_frame <- model.frame(~. + 0, data = dplyr::select(data, !!!dots))
+    self$model_frame <- model.frame(~. + 0, data = feature_data)
     self$cluster <- data[[attr(data, "identifier")]]
     if (".split_id" %in% names(data)) {
       self$split_id <- data$.split_id

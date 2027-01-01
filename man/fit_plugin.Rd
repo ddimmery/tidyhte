@@ -4,7 +4,7 @@
 \alias{fit_plugin}
 \title{Fits a plugin model using the appropriate settings}
 \usage{
-fit_plugin(full_data, weight_col, outcome_col, ..., .Model_cfg)
+fit_plugin(full_data, weight_col, outcome_col, ..., .Model_cfg, .xlev = NULL)
 }
 \arguments{
 \item{full_data}{The full dataset of interest for the modelling problem.}
@@ -17,6 +17,9 @@ learning problem.}
 \item{...}{The unquoted names of covariates to use in the model.}
 
 \item{.Model_cfg}{A \code{Model_cfg} object configuring the appropriate model type to use.}
+
+\item{.xlev}{A named list of the levels of categorical covariates in the full dataset,
+passed on to \code{Model_data}.}
 }
 \value{
 A new \code{Predictor} object of the appropriate subclass corresponding to the

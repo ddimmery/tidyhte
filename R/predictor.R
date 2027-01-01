@@ -86,6 +86,28 @@ ConstantPredictor <- R6::R6Class("ConstantPredictor",
   )
 )
 
+# Returns the design matrix with exactly the columns seen at fit time. A mismatch
+# means the two datasets were encoded differently, which must never be patched up.
+#' @noRd
+#' @keywords internal
+align_features <- function(features, model_features) {
+  missing_features <- setdiff(model_features, colnames(features))
+  extra_features <- setdiff(colnames(features), model_features)
+  if (length(missing_features) + length(extra_features) > 0) {
+    msg <- "Features at prediction time do not match those the model was fit on."
+    if (length(missing_features) > 0) {
+      msg <- paste0(msg, " Missing: ", paste(missing_features, collapse = ", "), ".")
+    }
+    if (length(extra_features) > 0) {
+      msg <- paste0(msg, " Unexpected: ", paste(extra_features, collapse = ", "), ".")
+    }
+    abort_model(paste(
+      msg, "Encode both datasets with the same levels via the `.xlev` argument of `Model_data`."
+    ))
+  }
+  features[, model_features, drop = FALSE]
+}
+
 #' @noRd
 #' @keywords internal
 SLPredictor <- R6::R6Class("SLPredictor",
@@ -113,11 +135,7 @@ SLPredictor <- R6::R6Class("SLPredictor",
       invisible(self)
     },
     predict = function(data) {
-      X_df <- tibble::as_tibble(data$features)
-      missing_features <- setdiff(self$model_features, names(X_df))
-      for (missing_feature in missing_features) {
-        X_df[[missing_feature]] <- 0
-      }
+      X_df <- tibble::as_tibble(align_features(data$features, self$model_features))
       pred <- muffle_warnings(
         drop(predict(self$model, newdata = X_df)$pred),
         "rank-deficient fit"
@@ -158,16 +176,7 @@ GLMPredictor <- R6::R6Class("GLMPredictor",
       invisible(self)
     },
     predict = function(data) {
-      X_df <- tibble::as_tibble(data$features)
-      # Features unseen at fit time are dropped; features missing at prediction
-      # time (e.g. an unobserved factor level in this fold) are set to zero.
-      X <- matrix(
-        0, nrow = nrow(X_df), ncol = length(self$model_features),
-        dimnames = list(NULL, self$model_features)
-      )
-      present <- intersect(self$model_features, names(X_df))
-      X[, present] <- as.matrix(X_df[, present, drop = FALSE])
-      X <- cbind("(Intercept)" = 1, X)
+      X <- cbind("(Intercept)" = 1, align_features(data$features, self$model_features))
       # Aliased (rank-deficient) coefficients are `NA`; they contribute nothing.
       coefs <- self$model$coefficients
       coefs[is.na(coefs)] <- 0
