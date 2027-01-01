@@ -286,11 +286,7 @@ produce_plugin_estimates <- function(data, outcome, treatment, ..., .weights = N
 #' of an experiment, `vignette("experimental_analysis")` for an observational study, or
 #' `vignette("methodological_details")` for a deeper dive under the hood.
 #'
-#' When predictions are requested (see [QoI_cfg]), the result contains one
-#' `"Predicted CATE"` row for each row of `data` used in estimation, with the
-#' row's identifier (the column given to [make_splits()], as a character) in
-#' `level`. Rows dropped by listwise deletion get no prediction, and with
-#' clustered data an identifier appears once per row of its cluster.
+#' Predicted CATEs, when requested, are labelled with each row's identifier in `level`.
 #'
 #' @param data data frame (already prepared with `attach_config`, `make_splits`,
 #' `produce_plugin_estimates` and `construct_pseudo_outcomes`)
@@ -377,8 +373,6 @@ estimate_QoI <- function(
       .Model_cfg = .HTE_cfg$effect
     )
     data <- fx_mod$data
-    # One row per row of the analysed data (after listwise deletion), labelled
-    # with that row's identifier so predictions can be joined back to units.
     ids <- as.character(data[[identifier_name]])
     fx <- data[[".pseudo_outcome_hat"]]
     if (.QoI_cfg$predictions) {

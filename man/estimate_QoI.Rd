@@ -22,11 +22,7 @@ To see an example analysis, read \code{vignette("experimental_analysis")} in the
 of an experiment, \code{vignette("experimental_analysis")} for an observational study, or
 \code{vignette("methodological_details")} for a deeper dive under the hood.
 
-When predictions are requested (see \link{QoI_cfg}), the result contains one
-\code{"Predicted CATE"} row for each row of \code{data} used in estimation, with the
-row's identifier (the column given to \code{\link[=make_splits]{make_splits()}}, as a character) in
-\code{level}. Rows dropped by listwise deletion get no prediction, and with
-clustered data an identifier appears once per row of its cluster.
+Predicted CATEs, when requested, are labelled with each row's identifier in \code{level}.
 }
 \examples{
 \dontshow{if (rlang::is_installed(c("palmerpenguins", "SuperLearner"))) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
