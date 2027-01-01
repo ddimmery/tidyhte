@@ -8,8 +8,13 @@
   Strings and selection helpers such as `starts_with()` are accepted too. Previously the
   programmatic forms were supported inconsistently: for example `.data[[name]]` worked for the
   outcome of `produce_plugin_estimates()` but not for its treatment, nor in
-  `construct_pseudo_outcomes()` or `make_splits()`. `add_moderator()` also accepts
-  `all_of(names)`. See the "Selecting columns" section of `?produce_plugin_estimates`.
+  `construct_pseudo_outcomes()` or `make_splits()`. See the "Selecting columns" section of
+  `?produce_plugin_estimates`.
+* `add_moderator()` now takes the names of moderators as strings or character vectors, e.g.
+  `add_moderator(cfg, "Stratified", "x1", "x2")` or `add_moderator(cfg, "Stratified", mods)`.
+  It only records names (there is no data to select from when a configuration is built), so
+  this matches the rest of the recipe API. Unquoted names, e.g.
+  `add_moderator(cfg, "Stratified", x1)`, are deprecated: they still work, with a warning.
 * Fixed the multi-outcome `foreach` examples in the README, one of which passed an undefined
   `outcome` variable (#13); they now use `all_of()`.
 * Fixed silently wrong predictions for character (and logical) covariates under cross-fitting

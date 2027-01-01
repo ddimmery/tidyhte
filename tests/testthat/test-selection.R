@@ -15,7 +15,7 @@ data <- dplyr::tibble(
 
 cfg <- suppressWarnings(
   basic_config() |>
-    add_moderator("Stratified", x2) |>
+    add_moderator("Stratified", "x2") |>
     remove_vimp()
 )
 
@@ -124,18 +124,43 @@ test_that("invalid selections give informative errors", {
   )
 })
 
-test_that("add_moderator accepts names held in strings", {
+test_that("add_moderator takes moderator names as strings", {
   mods <- c("x1", "x4")
-  bare <- suppressWarnings(basic_config() |> add_moderator("Stratified", x1, x4))
-  selected <- suppressWarnings(
-    basic_config() |> add_moderator("Stratified", dplyr::all_of(mods))
+  cfg_names <- function(cfg) names(cfg$qoi$mcate$cfgs)
+  strings <- basic_config() |> add_moderator("Stratified", "x1", "x4")
+  expect_true(all(mods %in% cfg_names(strings)))
+  expect_identical(strings$qoi$mcate$cfgs$x1$covariate, "x1")
+  expect_identical(
+    cfg_names(basic_config() |> add_moderator("Stratified", c("x1", "x4"))),
+    cfg_names(strings)
   )
-  strings <- suppressWarnings(basic_config() |> add_moderator("Stratified", "x1", "x4"))
-  expect_identical(names(selected$qoi$mcate$cfgs), names(bare$qoi$mcate$cfgs))
-  expect_identical(names(strings$qoi$mcate$cfgs), names(bare$qoi$mcate$cfgs))
-  expect_true(all(mods %in% names(selected$qoi$mcate$cfgs)))
+  expect_identical(
+    cfg_names(basic_config() |> add_moderator("Stratified", mods)),
+    cfg_names(strings)
+  )
+  expect_identical(
+    cfg_names(basic_config() |> add_moderator("Stratified", !!!mods)),
+    cfg_names(strings)
+  )
+  expect_no_warning(basic_config() |> add_moderator("Stratified", mods, "x2"))
   expect_error(
     add_moderator(basic_config(), "Stratified", 1),
-    "Moderators must be given", class = "tidyhte_error_config"
+    "Moderators must be given as character vectors", class = "tidyhte_error_config"
+  )
+  expect_error(add_moderator(basic_config(), "Stratified", c(x1, x4)), "x1")
+})
+
+test_that("unquoted moderator names are deprecated but still work", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  expect_warning(
+    bare <- basic_config() |> add_moderator("Stratified", x1, x4),
+    class = "lifecycle_warning_deprecated"
+  ) |>
+    expect_warning(class = "lifecycle_warning_deprecated")
+  strings <- basic_config() |> add_moderator("Stratified", "x1", "x4")
+  expect_identical(names(bare$qoi$mcate$cfgs), names(strings$qoi$mcate$cfgs))
+  expect_warning(
+    add_moderator(basic_config(), "Stratified", x1),
+    "add_moderator\\(hte_cfg, \"Stratified\", \"x1\"\\)"
   )
 })

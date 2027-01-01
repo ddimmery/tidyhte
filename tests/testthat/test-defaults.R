@@ -204,7 +204,7 @@ test_that("non-linear VIMP may be requested before the effect model is added", {
 test_that("the full pipeline runs with the default GLMs and no optional packages", {
   mock_no_suggests()
   cfg <- basic_config() |>
-    add_moderator("Stratified", x2, x3)
+    add_moderator("Stratified", "x2", "x3")
 
   d <- attach_config(data, cfg) |> make_splits(uid, .num_splits = 4)
   n_warn <- count_warnings(

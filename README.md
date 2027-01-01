@@ -167,8 +167,8 @@ hte_cfg <- basic_config() |>
   add_propensity_score_model("SL.glmnet") |>
   add_outcome_model("SL.glmnet") |>
   add_effect_model("SL.glmnet") |>
-  add_moderator("Stratified", x1, x2) |>
-  add_moderator("KernelSmooth", x3) |>
+  add_moderator("Stratified", "x1", "x2") |>
+  add_moderator("KernelSmooth", "x3") |>
   add_vimp(sample_splitting = FALSE)
 ```
 

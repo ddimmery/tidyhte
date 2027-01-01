@@ -55,8 +55,8 @@ cfg <- basic_config() %>%
   add_propensity_score_model("SL.glmnet") %>%
   add_outcome_model("SL.glmnet") %>%
   add_outcome_model("SL.ranger") %>%
-  add_moderator("Stratified", group) %>%
-  add_moderator("KernelSmooth", age) %>%
+  add_moderator("Stratified", "group") %>%
+  add_moderator("KernelSmooth", "age") %>%
   add_vimp()
 ```
 
