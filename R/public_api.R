@@ -47,8 +47,10 @@ attach_config <- function(data, .HTE_cfg) {
 #' `vignette("methodological_details")` for a deeper dive under the hood.
 #'
 #' @param data dataframe
-#' @param identifier Unquoted name of unique identifier column
-#' @param ... variables on which to stratify (requires that `quickblock` be installed.)
+#' @param identifier <[`tidy-select`][dplyr::dplyr_tidy_select]> The column holding the unique
+#' identifier of each unit (or cluster). See the "Selecting columns" section of [produce_plugin_estimates()].
+#' @param ... <[`tidy-select`][dplyr::dplyr_tidy_select]> Variables on which to stratify
+#' (requires that `quickblock` be installed.)
 #' @param .num_splits number of splits to create. If VIMP is requested in `QoI_cfg`, this
 #' must be an even number.
 #' @return original dataframe with additional `.split_id` column
@@ -73,8 +75,12 @@ attach_config <- function(data, .HTE_cfg) {
 #' @importFrom tibble as_tibble
 #' @export
 make_splits <- function(data, identifier, ..., .num_splits) {
-  dots <- rlang::enexprs(...)
-  identifier <- rlang::enexpr(identifier)
+  identifier_name <- resolve_col(
+    data, rlang::enquo(identifier), "identifier",
+    missing_msg = "Invalid identifier. Each unit / cluster must have its own unique ID."
+  )
+  identifier <- rlang::sym(identifier_name)
+  dots <- rlang::syms(resolve_cols(data, rlang::enquos(...)))
   if (! "HTE_cfg" %in% names(attributes(data))) {
     use_vimp <- FALSE
   } else {
@@ -89,7 +95,7 @@ make_splits <- function(data, identifier, ..., .num_splits) {
     }
     .num_splits <- 2 * V
   }
-  check_identifier(data, rlang::as_name(identifier))
+  check_identifier(data, identifier_name)
   qb_present <- package_present("quickblock")
   if (length(dots) > 0 && !qb_present) {
     message("`quickblock` is not installed, so falling back to un-stratified CV.")
@@ -100,7 +106,7 @@ make_splits <- function(data, identifier, ..., .num_splits) {
     block_data <-  tibble::as_tibble(
       stats::model.matrix(~. + 0, dplyr::select(ok_data, !!!dots))
     )
-    block_data$id_col <- ok_data[[rlang::as_name(identifier)]]
+    block_data$id_col <- ok_data[[identifier_name]]
     block_data <- block_data |>
       dplyr::group_by(.data$id_col) |>
       dplyr::summarize_all(mean)
@@ -111,10 +117,10 @@ make_splits <- function(data, identifier, ..., .num_splits) {
       quickblock::quickblock(size_constraint = .num_splits)
     splits <- quickblock::assign_treatment(qb, treatments = 1:.num_splits)
     split_data <- dplyr::tibble(ids = ids, .split_id = splits)
-    names(split_data)[1] <- rlang::as_name(identifier)
+    names(split_data)[1] <- identifier_name
   } else {
     num_per_split <- as.integer(
-      floor(length(unique(ok_data[[rlang::as_name(identifier)]])) / .num_splits)
+      floor(length(unique(ok_data[[identifier_name]])) / .num_splits)
     )
     split_data <- ok_data |>
       dplyr::group_by({{ identifier }}) |>
@@ -130,10 +136,10 @@ make_splits <- function(data, identifier, ..., .num_splits) {
   data <- dplyr::left_join(
     data |> dplyr::select(!dplyr::starts_with(".split_id")),
     split_data,
-    by = rlang::as_name(identifier)
+    by = identifier_name
   )
   attr(data, "num_splits") <- .num_splits
-  attr(data, "identifier") <- rlang::as_name(identifier)
+  attr(data, "identifier") <- identifier_name
   data
 }
 
@@ -156,11 +162,36 @@ make_splits <- function(data, identifier, ..., .num_splits) {
 #' `vignette("methodological_details")` for a deeper dive under the hood.
 #'
 #' @param data dataframe (already prepared with `attach_config` and `make_splits`)
-#' @param outcome Unquoted name of the outcome variable.
-#' @param treatment Unquoted name of the treatment variable.
-#' @param ... Unquoted names of covariates to include in the models of the nuisance functions.
-#' @param .weights Unquoted name of weights column. If NULL, all analysis will assume weights
-#' are all equal to one and sample-based quantities will be returned.
+#' @param outcome <[`tidy-select`][dplyr::dplyr_tidy_select]> The outcome variable (a single
+#' column).
+#' @param treatment <[`tidy-select`][dplyr::dplyr_tidy_select]> The treatment variable (a single
+#' column).
+#' @param ... <[`tidy-select`][dplyr::dplyr_tidy_select]> Covariates to include in the models of
+#' the nuisance functions.
+#' @param .weights <[`tidy-select`][dplyr::dplyr_tidy_select]> The weights column. If NULL, all
+#' analysis will assume weights are all equal to one and sample-based quantities will be returned.
+#' @section Selecting columns:
+#' Every argument of `make_splits()`, `produce_plugin_estimates()`,
+#' `construct_pseudo_outcomes()` and `estimate_QoI()` which refers to columns of the data is a
+#' [tidy selection][dplyr::dplyr_tidy_select], as in [dplyr::select()]. Interactively, just type
+#' the names of the columns:
+#'
+#' ```r
+#' produce_plugin_estimates(data, y, a, x1, x2)
+#' ```
+#'
+#' When the names of the columns are held in character vectors (for instance, when looping over
+#' a number of outcomes), wrap them in [all_of()][dplyr::all_of]:
+#'
+#' ```r
+#' outcome_name <- "y"
+#' covariate_names <- c("x1", "x2")
+#' produce_plugin_estimates(data, all_of(outcome_name), a, all_of(covariate_names))
+#' ```
+#'
+#' Selection helpers such as [starts_with()][dplyr::starts_with] may be used wherever more than
+#' one column is accepted. The outcome, treatment, identifier and weights must each select
+#' exactly one column.
 #' @seealso [attach_config()], [make_splits()], [construct_pseudo_outcomes()], [estimate_QoI()]
 #' @examplesIf rlang::is_installed(c("palmerpenguins", "SuperLearner"))
 #' library("dplyr")
@@ -181,17 +212,24 @@ make_splits <- function(data, identifier, ..., .num_splits) {
 #' @importFrom dplyr matches left_join select
 #' @export
 produce_plugin_estimates <- function(data, outcome, treatment, ..., .weights = NULL) {
-  dots <- rlang::enexprs(...)
-  outcome <- rlang::enexpr(outcome)
-  treatment <- rlang::enexpr(treatment)
-  .weights <- rlang::enexpr(.weights)
-  if (is.null(.weights)) {
+  covariate_names <- resolve_cols(data, rlang::enquos(...))
+  dots <- rlang::syms(covariate_names)
+  outcome <- rlang::sym(resolve_col(data, rlang::enquo(outcome), "outcome"))
+  treatment <- rlang::sym(resolve_col(data, rlang::enquo(treatment), "treatment"))
+  .weights <- rlang::enquo(.weights)
+  if (rlang::quo_is_null(.weights)) {
     data[[".weights"]] <- rep(1, nrow(data))
-    .weights <- rlang::quo(!! rlang::sym(".weights"))
+    weights_name <- ".weights"
+  } else {
+    weights_name <- resolve_col(
+      data, .weights, ".weights",
+      missing_msg = "Invalid weight column. Must exist in dataframe."
+    )
   }
+  .weights <- rlang::sym(weights_name)
   check_data_has_hte_cfg(data)
   check_splits(data)
-  check_weights(data, rlang::as_name(.weights))
+  check_weights(data, weights_name)
   .HTE_cfg <- attr(data, "HTE_cfg")
   # Fail on unmet requirements (and warn about default models) before fitting.
   check_hte_cfg_requirements(.HTE_cfg)
@@ -257,7 +295,7 @@ produce_plugin_estimates <- function(data, outcome, treatment, ..., .weights = N
     pred_data <- Model_data$new(folds$holdout, NULL, !!!dots, .xlev = xlev)
     pi_hat[folds$in_holdout] <- a_model$pi$predict(pred_data)$estimate
     if (.HTE_cfg$treatment$model_class == "known") {
-      dots <- rlang::enexprs(...)
+      dots <- rlang::syms(covariate_names)
       pred_data <- Model_data$new(folds$holdout, NULL, !!!dots, .xlev = xlev)
     }
     mu1_hat[folds$in_holdout] <- y_model$mu1$predict(pred_data)$estimate
@@ -274,7 +312,7 @@ produce_plugin_estimates <- function(data, outcome, treatment, ..., .weights = N
   ) |>
     dplyr::select(!dplyr::matches(".row_id"))
   attr(data, "SL_coefs") <- SL_coefs
-  attr(data, "weights") <- rlang::as_name(.weights)
+  attr(data, "weights") <- weights_name
   data
 }
 
@@ -292,7 +330,8 @@ produce_plugin_estimates <- function(data, outcome, treatment, ..., .weights = N
 #'
 #' @param data data frame (already prepared with `attach_config`, `make_splits`,
 #' `produce_plugin_estimates` and `construct_pseudo_outcomes`)
-#' @param ... Unquoted names of moderators to calculate QoIs for.
+#' @param ... <[`tidy-select`][dplyr::dplyr_tidy_select]> Moderators to calculate QoIs for.
+#' See the "Selecting columns" section of [produce_plugin_estimates()].
 #' @seealso [attach_config()], [make_splits()], [produce_plugin_estimates()],
 #' [construct_pseudo_outcomes()],
 #' @examplesIf rlang::is_installed(c("palmerpenguins", "SuperLearner"))
@@ -315,7 +354,7 @@ produce_plugin_estimates <- function(data, outcome, treatment, ..., .weights = N
 estimate_QoI <- function(
   data, ...
 ) {
-  dots <- rlang::enexprs(...)
+  dots <- rlang::syms(resolve_cols(data, rlang::enquos(...)))
   check_data_has_hte_cfg(data)
   .HTE_cfg <- attr(data, "HTE_cfg")
   check_splits(data)

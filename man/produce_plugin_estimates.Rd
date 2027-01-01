@@ -9,14 +9,17 @@ produce_plugin_estimates(data, outcome, treatment, ..., .weights = NULL)
 \arguments{
 \item{data}{dataframe (already prepared with \code{attach_config} and \code{make_splits})}
 
-\item{outcome}{Unquoted name of the outcome variable.}
+\item{outcome}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> The outcome variable (a single
+column).}
 
-\item{treatment}{Unquoted name of the treatment variable.}
+\item{treatment}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> The treatment variable (a single
+column).}
 
-\item{...}{Unquoted names of covariates to include in the models of the nuisance functions.}
+\item{...}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> Covariates to include in the models of
+the nuisance functions.}
 
-\item{.weights}{Unquoted name of weights column. If NULL, all analysis will assume weights
-are all equal to one and sample-based quantities will be returned.}
+\item{.weights}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> The weights column. If NULL, all
+analysis will assume weights are all equal to one and sample-based quantities will be returned.}
 }
 \description{
 This takes a dataset with an identified outcome and treatment column along
@@ -36,6 +39,29 @@ To see an example analysis, read \code{vignette("experimental_analysis")} in the
 of an experiment, \code{vignette("experimental_analysis")} for an observational study, or
 \code{vignette("methodological_details")} for a deeper dive under the hood.
 }
+\section{Selecting columns}{
+
+Every argument of \code{make_splits()}, \code{produce_plugin_estimates()},
+\code{construct_pseudo_outcomes()} and \code{estimate_QoI()} which refers to columns of the data is a
+\link[dplyr:dplyr_tidy_select]{tidy selection}, as in \code{\link[dplyr:select]{dplyr::select()}}. Interactively, just type
+the names of the columns:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{produce_plugin_estimates(data, y, a, x1, x2)
+}\if{html}{\out{</div>}}
+
+When the names of the columns are held in character vectors (for instance, when looping over
+a number of outcomes), wrap them in \link[dplyr:reexports]{all_of()}:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{outcome_name <- "y"
+covariate_names <- c("x1", "x2")
+produce_plugin_estimates(data, all_of(outcome_name), a, all_of(covariate_names))
+}\if{html}{\out{</div>}}
+
+Selection helpers such as \link[dplyr:reexports]{starts_with()} may be used wherever more than
+one column is accepted. The outcome, treatment, identifier and weights must each select
+exactly one column.
+}
+
 \examples{
 \dontshow{if (rlang::is_installed(c("palmerpenguins", "SuperLearner"))) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library("dplyr")

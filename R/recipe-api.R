@@ -277,7 +277,8 @@ add_effect_diagnostic <- function(hte_cfg, diag) {
 #' @param model_type Character indicating the model type for these moderators.
 #' Currently two model types are supported: `"Stratified"` for discrete moderators
 #' and `"KernelSmooth"` for continuous ones.
-#' @param ... The (unquoted) names of the moderator variables.
+#' @param ... The moderator variables: either their unquoted names, or character vectors of
+#' names wrapped in [all_of()][dplyr::all_of] (e.g. `all_of(c("x1", "x2"))`).
 #' @param .model_arguments A named list from argument name to value to pass into the
 #' constructor for the model. See `Stratified_cfg` and `KernelSmooth_cfg` for more details.
 #' @note For moderators with many levels and limited sample per level, estimates may be noisy.
@@ -290,7 +291,7 @@ add_effect_diagnostic <- function(hte_cfg, diag) {
 #'    add_moderator("KernelSmooth", x1, x4, x5) -> hte_cfg
 #' @export
 add_moderator <- function(hte_cfg, model_type, ..., .model_arguments = NULL) {
-  moderators <- rlang::enexprs(...)
+  moderator_names <- moderator_names(rlang::enquos(...))
 
   discrete <- tolower(model_type) == "stratified"
   if (discrete) {
@@ -302,8 +303,7 @@ add_moderator <- function(hte_cfg, model_type, ..., .model_arguments = NULL) {
   }
 
   qoi_list <- rlang::list2()
-  for (moderator in moderators) {
-    mod_name <- rlang::as_name(moderator)
+  for (mod_name in moderator_names) {
     if (discrete) {
       qoi_list[[mod_name]] <- model_cls$new(covariate = mod_name)
     } else {
@@ -320,6 +320,32 @@ add_moderator <- function(hte_cfg, model_type, ..., .model_arguments = NULL) {
     }
   }
   invisible(hte_cfg)
+}
+
+#' Names of moderators given to `add_moderator`
+#'
+#' There is no data available when a configuration is built, so moderators
+#' cannot be resolved as a full tidy selection. Bare names and strings are taken
+#' as column names, and anything else is evaluated (with `all_of()` and
+#' `any_of()` returning their input) and must give a character vector.
+#' @param quos List of quosures.
+#' @return Character vector of moderator names.
+#' @noRd
+#' @keywords internal
+moderator_names <- function(quos) {
+  as_is <- list(all_of = function(x) x, any_of = function(x) x)
+  nms <- lapply(quos, function(quo) {
+    if (rlang::quo_is_symbol(quo)) return(rlang::as_name(quo))
+    nm <- rlang::eval_tidy(quo, data = as_is)
+    if (!is.character(nm) || anyNA(nm)) {
+      abort_config(paste0(
+        "Moderators must be given as unquoted names, or as character vectors of names ",
+        "wrapped in `all_of()`."
+      ))
+    }
+    nm
+  })
+  unique(unlist(nms, use.names = FALSE))
 }
 
 #' Adds variable importance information

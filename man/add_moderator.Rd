@@ -13,7 +13,8 @@ add_moderator(hte_cfg, model_type, ..., .model_arguments = NULL)
 Currently two model types are supported: \code{"Stratified"} for discrete moderators
 and \code{"KernelSmooth"} for continuous ones.}
 
-\item{...}{The (unquoted) names of the moderator variables.}
+\item{...}{The moderator variables: either their unquoted names, or character vectors of
+names wrapped in \link[dplyr:reexports]{all_of()} (e.g. \code{all_of(c("x1", "x2"))}).}
 
 \item{.model_arguments}{A named list from argument name to value to pass into the
 constructor for the model. See \code{Stratified_cfg} and \code{KernelSmooth_cfg} for more details.}
