@@ -25,6 +25,7 @@
   producing spurious rows of `NA`s in the results.
 * Examples, tests and vignettes now use optional packages conditionally, and CI checks the package
   with only its hard dependencies installed.
+* Fixed `StratifiedPredictor` point estimates ignoring case weights while standard errors used them (#15).
 * Refactored diagnostics calculation.
 * Fixed lint warnings (including switching project to 2-space tabs)
 
