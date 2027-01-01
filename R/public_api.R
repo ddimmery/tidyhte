@@ -48,7 +48,8 @@ attach_config <- function(data, .HTE_cfg) {
 #'
 #' @param data dataframe
 #' @param identifier <[`tidy-select`][dplyr::dplyr_tidy_select]> The column holding the unique
-#' identifier of each unit (or cluster). See the "Selecting columns" section of [produce_plugin_estimates()].
+#' identifier of each unit (or cluster). See the "Selecting columns" section of
+#' [produce_plugin_estimates()].
 #' @param ... <[`tidy-select`][dplyr::dplyr_tidy_select]> Variables on which to stratify
 #' (requires that `quickblock` be installed.)
 #' @param .num_splits number of splits to create. If VIMP is requested in `QoI_cfg`, this

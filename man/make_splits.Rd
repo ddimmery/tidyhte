@@ -10,7 +10,8 @@ make_splits(data, identifier, ..., .num_splits)
 \item{data}{dataframe}
 
 \item{identifier}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> The column holding the unique
-identifier of each unit (or cluster). See the "Selecting columns" section of \code{\link[=produce_plugin_estimates]{produce_plugin_estimates()}}.}
+identifier of each unit (or cluster). See the "Selecting columns" section of
+\code{\link[=produce_plugin_estimates]{produce_plugin_estimates()}}.}
 
 \item{...}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> Variables on which to stratify
 (requires that \code{quickblock} be installed.)}
