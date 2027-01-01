@@ -6,7 +6,7 @@ n <- 250
 n0 <- 20
 data <- dplyr::tibble(
   uid = 1:(n + n0)
-) %>%
+) |>
   dplyr::mutate(
     a = rbinom(n + n0, 1, 0.5),
     ps = rep(0.5, n + n0),
@@ -108,7 +108,7 @@ test_that("Estimate QoIs", {
 
 test_that("VIMP is valid", {
   skip_on_cran()
-  vimp <- E$results %>% dplyr::filter(grepl("VIMP", estimand))
+  vimp <- E$results |> dplyr::filter(grepl("VIMP", estimand))
   vimp_z <- vimp$estimate / vimp$std_error
   # expect small p-value for x1 which has actual HTE
   expect_lt(2 * pnorm(vimp_z[1], lower.tail = FALSE), 0.01)

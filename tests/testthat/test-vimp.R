@@ -6,7 +6,7 @@ d <- dplyr::tibble(
   cov3 = rnorm(n),
   cov4 = runif(n),
   w = rep(1, n)
-) %>% dplyr::mutate(y = 2 * cov1 + cov3 + rnorm(n))
+) |> dplyr::mutate(y = 2 * cov1 + cov3 + rnorm(n))
 
 test_that("splitting ensures even number of splits with VIMP", {
   attr(d, "HTE_cfg") <- suppressWarnings(

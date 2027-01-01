@@ -18,6 +18,6 @@ from an \code{HTE_cfg}.
 }
 \examples{
 library("dplyr")
-basic_config() \%>\%
+basic_config() |>
    remove_vimp() -> hte_cfg
 }

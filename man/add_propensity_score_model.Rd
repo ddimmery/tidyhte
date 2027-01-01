@@ -34,7 +34,7 @@ are offered to install it, and otherwise this errors.
 \examples{
 \dontshow{if (rlang::is_installed("SuperLearner")) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library("dplyr")
-basic_config() \%>\%
+basic_config() |>
    add_propensity_score_model("SL.glmnet", alpha = c(0, 0.5, 1)) -> hte_cfg
 \dontshow{\}) # examplesIf}
 }

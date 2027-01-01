@@ -36,11 +36,11 @@ matter. \code{\link[=basic_config]{basic_config()}} uses \code{linear_only = TRU
 }
 \examples{
 library("dplyr")
-basic_config() \%>\%
+basic_config() |>
    add_vimp(linear_only = TRUE) -> hte_cfg
 \dontshow{if (rlang::is_installed(c("SuperLearner", "vimp", "quadprog"))) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-basic_config() \%>\%
-   add_effect_model("SL.glm.interaction") \%>\%
+basic_config() |>
+   add_effect_model("SL.glm.interaction") |>
    add_vimp(sample_splitting = FALSE) -> hte_cfg
 \dontshow{\}) # examplesIf}
 }

@@ -5,7 +5,7 @@ set.seed(20051920) # 20051920 is derived from 'test'
 n <- 250
 data <- dplyr::tibble(
   uid = 1:n
-) %>%
+) |>
   dplyr::mutate(
     a = rbinom(n, 1, 0.5),
     ps = rep(0.5, n),
@@ -132,13 +132,13 @@ n_rows <- (
 
 test_that("PATE > SATE", {
   # PATE has larger treatment effects (because weight is correlated with moderator)
-  pate <- E$results %>% dplyr::filter(grepl("PATE", estimand)) %>% select(estimate) %>% unlist()
-  sate <- E$results %>% dplyr::filter(grepl("SATE", estimand)) %>% select(estimate) %>% unlist()
+  pate <- E$results |> dplyr::filter(grepl("PATE", estimand)) |> select(estimate) |> unlist()
+  sate <- E$results |> dplyr::filter(grepl("SATE", estimand)) |> select(estimate) |> unlist()
   expect_gt(pate, sate)
 
   # Weighting makes the standard error larger
-  pate <- E$results %>% dplyr::filter(grepl("PATE", estimand)) %>% select(std_error) %>% unlist()
-  sate <- E$results %>% dplyr::filter(grepl("SATE", estimand)) %>% select(std_error) %>% unlist()
+  pate <- E$results |> dplyr::filter(grepl("PATE", estimand)) |> select(std_error) |> unlist()
+  sate <- E$results |> dplyr::filter(grepl("SATE", estimand)) |> select(std_error) |> unlist()
   expect_gt(pate, sate)
 })
 
@@ -164,10 +164,10 @@ test_that("Check results data", {
 })
 
 test_that("Stratified MCATEs use weights", {
-  mcate_x2 <- E$results %>%
+  mcate_x2 <- E$results |>
     dplyr::filter(estimand == "MCATE", term == "x2")
-  expected <- E$data4 %>%
-    dplyr::group_by(level = as.character(x2)) %>%
+  expected <- E$data4 |>
+    dplyr::group_by(level = as.character(x2)) |>
     dplyr::summarize(
       expected = stats::weighted.mean(.pseudo_outcome, w),
       .groups = "drop"

@@ -5,7 +5,7 @@ set.seed(20051920) # 20051920 is derived from 'test'
 n <- 250
 data <- dplyr::tibble(
   uid = 1:n
-) %>%
+) |>
   dplyr::mutate(
     a = rbinom(n, 1, 0.5),
     ps = rep(0.5, n),

@@ -1,7 +1,7 @@
 set.seed(20051920)
 
 n <- 300
-data <- dplyr::tibble(uid = 1:n) %>%
+data <- dplyr::tibble(uid = 1:n) |>
   dplyr::mutate(
     a = rbinom(n, 1, 0.5),
     ps = rep(0.5, n),
@@ -126,7 +126,7 @@ test_that("non-linear variable importance errors when vimp is unavailable", {
 
 test_that("adding a learner to a default model requests the SuperLearner diagnostics", {
   skip_if_no_superlearner()
-  cfg <- basic_config() %>% add_outcome_model("SL.glmnet")
+  cfg <- basic_config() |> add_outcome_model("SL.glmnet")
   checkmate::expect_r6(cfg$outcome, "SLEnsemble_cfg")
   expect_equal(cfg$outcome$SL.library, c("SL.glm", "SL.glmnet"))
   expect_equal(cfg$qoi$diag$outcome, c("MSE", "SL_risk", "SL_coefs"))
@@ -167,8 +167,8 @@ test_that("checking the configuration warns once about default models", {
 
 test_that("checking the configuration only lists the models that are still defaults", {
   skip_if_no_superlearner()
-  cfg <- basic_config() %>%
-    add_known_propensity_score("ps") %>%
+  cfg <- basic_config() |>
+    add_known_propensity_score("ps") |>
     add_outcome_model("SL.glmnet")
   expect_warning(check_hte_cfg_requirements(cfg), "The `effect` model is the default")
 })
@@ -178,7 +178,7 @@ test_that("checking the configuration offers WeightedROC when AUC is requested",
   cfg <- basic_config()
   suppressWarnings(check_hte_cfg_requirements(cfg))
   expect_equal(prompt$offered, list("WeightedROC"))
-  cfg <- basic_config() %>% add_known_propensity_score("ps")
+  cfg <- basic_config() |> add_known_propensity_score("ps")
   reset_install_prompts()
   suppressWarnings(check_hte_cfg_requirements(cfg))
   expect_length(prompt$offered, 1)
@@ -189,7 +189,7 @@ test_that("non-linear VIMP without a SuperLearner effect model fails before fitt
   cfg <- basic_config()
   cfg$qoi$vimp$linear <- FALSE
   expect_error(check_hte_cfg_requirements(cfg), class = "tidyhte_error_config")
-  d <- attach_config(data, cfg) %>% make_splits(uid, .num_splits = 4)
+  d <- attach_config(data, cfg) |> make_splits(uid, .num_splits = 4)
   expect_error(produce_plugin_estimates(d, y, a, x1, x2, x3), "linear_only = TRUE")
 })
 
@@ -203,10 +203,10 @@ test_that("non-linear VIMP may be requested before the effect model is added", {
 
 test_that("the full pipeline runs with the default GLMs and no optional packages", {
   mock_no_suggests()
-  cfg <- basic_config() %>%
+  cfg <- basic_config() |>
     add_moderator("Stratified", x2, x3)
 
-  d <- attach_config(data, cfg) %>% make_splits(uid, .num_splits = 4)
+  d <- attach_config(data, cfg) |> make_splits(uid, .num_splits = 4)
   n_warn <- count_warnings(
     d <- produce_plugin_estimates(d, y, a, x1, x2, x3),
     "tidyhte_warning_default_model"
@@ -236,11 +236,11 @@ test_that("the full pipeline runs with the default GLMs and no optional packages
 
 test_that("predictions can be requested without a PCATE config", {
   mock_no_suggests()
-  cfg <- basic_config() %>% remove_vimp()
+  cfg <- basic_config() |> remove_vimp()
   cfg$qoi$predictions <- TRUE
   expect_null(cfg$qoi$pcate)
 
-  d <- attach_config(data, cfg) %>% make_splits(uid, .num_splits = 4)
+  d <- attach_config(data, cfg) |> make_splits(uid, .num_splits = 4)
   d <- suppressWarnings(produce_plugin_estimates(d, y, a, x1, x2, x3))
   d <- construct_pseudo_outcomes(d, y, a)
   # The effect model is fit on the moderators when there are no PCATE covariates.
@@ -262,9 +262,9 @@ test_that("predictions can be requested without a PCATE config", {
 
 test_that("with a known propensity score only the other default models are reported", {
   mock_no_suggests()
-  cfg <- basic_config() %>%
+  cfg <- basic_config() |>
     add_known_propensity_score("ps")
-  d <- attach_config(data, cfg) %>% make_splits(uid, .num_splits = 4)
+  d <- attach_config(data, cfg) |> make_splits(uid, .num_splits = 4)
   expect_warning(
     d <- produce_plugin_estimates(d, y, a, x1, x2, x3),
     "`outcome`, `effect` models are the default"

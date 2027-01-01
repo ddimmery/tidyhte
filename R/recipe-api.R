@@ -39,18 +39,18 @@
 #' basic_config()
 #' @examplesIf rlang::is_installed(c("SuperLearner", "nprobust", "vimp", "quadprog"))
 #' library("dplyr")
-#' basic_config() %>%
-#'    add_known_propensity_score("ps") %>%
-#'    add_outcome_model("SL.glm.interaction") %>%
-#'    add_outcome_model("SL.glmnet", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) %>%
-#'    add_outcome_model("SL.glmnet.interaction", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) %>%
-#'    add_outcome_diagnostic("RROC") %>%
-#'    add_effect_model("SL.glm.interaction") %>%
-#'    add_effect_model("SL.glmnet", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) %>%
-#'    add_effect_model("SL.glmnet.interaction", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) %>%
-#'    add_effect_diagnostic("RROC") %>%
-#'    add_moderator("Stratified", x2, x3) %>%
-#'    add_moderator("KernelSmooth", x1, x4, x5) %>%
+#' basic_config() |>
+#'    add_known_propensity_score("ps") |>
+#'    add_outcome_model("SL.glm.interaction") |>
+#'    add_outcome_model("SL.glmnet", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) |>
+#'    add_outcome_model("SL.glmnet.interaction", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) |>
+#'    add_outcome_diagnostic("RROC") |>
+#'    add_effect_model("SL.glm.interaction") |>
+#'    add_effect_model("SL.glmnet", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) |>
+#'    add_effect_model("SL.glmnet.interaction", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) |>
+#'    add_effect_diagnostic("RROC") |>
+#'    add_moderator("Stratified", x2, x3) |>
+#'    add_moderator("KernelSmooth", x1, x4, x5) |>
 #'    add_vimp(sample_splitting = FALSE) -> hte_cfg
 #' @return `HTE_cfg` object
 #' @export
@@ -127,7 +127,7 @@ add_learner <- function(hte_cfg, slot, diag_field, model_name, hps) {
 #' @return Updated `HTE_cfg` object
 #' @examplesIf rlang::is_installed("SuperLearner")
 #' library("dplyr")
-#' basic_config() %>%
+#' basic_config() |>
 #'    add_propensity_score_model("SL.glmnet", alpha = c(0, 0.5, 1)) -> hte_cfg
 #' @export
 add_propensity_score_model <- function(hte_cfg, model_name, ...) {
@@ -146,7 +146,7 @@ add_propensity_score_model <- function(hte_cfg, model_name, ...) {
 #' @return Updated `HTE_cfg` object
 #' @examples
 #' library("dplyr")
-#' basic_config() %>%
+#' basic_config() |>
 #'    add_known_propensity_score("ps") -> hte_cfg
 #' @export
 add_known_propensity_score <- function(hte_cfg, covariate_name) {
@@ -168,7 +168,7 @@ add_known_propensity_score <- function(hte_cfg, covariate_name) {
 #' @return Updated `HTE_cfg` object
 #' @examples
 #' library("dplyr")
-#' basic_config() %>%
+#' basic_config() |>
 #'    add_propensity_diagnostic(c("AUC", "MSE")) -> hte_cfg
 #' @export
 add_propensity_diagnostic <- function(hte_cfg, diag) {
@@ -195,7 +195,7 @@ add_propensity_diagnostic <- function(hte_cfg, diag) {
 #' @return Updated `HTE_cfg` object
 #' @examplesIf rlang::is_installed("SuperLearner")
 #' library("dplyr")
-#' basic_config() %>%
+#' basic_config() |>
 #'    add_outcome_model("SL.glm.interaction") -> hte_cfg
 #' @export
 add_outcome_model <- function(hte_cfg, model_name, ...) {
@@ -214,7 +214,7 @@ add_outcome_model <- function(hte_cfg, model_name, ...) {
 #' @return Updated `HTE_cfg` object
 #' @examples
 #' library("dplyr")
-#' basic_config() %>%
+#' basic_config() |>
 #'    add_outcome_diagnostic("RROC") -> hte_cfg
 #' @export
 add_outcome_diagnostic <- function(hte_cfg, diag) {
@@ -241,7 +241,7 @@ add_outcome_diagnostic <- function(hte_cfg, diag) {
 #' @return Updated `HTE_cfg` object
 #' @examplesIf rlang::is_installed("SuperLearner")
 #' library("dplyr")
-#' basic_config() %>%
+#' basic_config() |>
 #'    add_effect_model("SL.glm.interaction") -> hte_cfg
 #' @export
 add_effect_model <- function(hte_cfg, model_name, ...) {
@@ -260,7 +260,7 @@ add_effect_model <- function(hte_cfg, model_name, ...) {
 #' @return Updated `HTE_cfg` object
 #' @examples
 #' library("dplyr")
-#' basic_config() %>%
+#' basic_config() |>
 #'    add_effect_diagnostic("RROC") -> hte_cfg
 #' @export
 add_effect_diagnostic <- function(hte_cfg, diag) {
@@ -285,8 +285,8 @@ add_effect_diagnostic <- function(hte_cfg, diag) {
 #' @return Updated `HTE_cfg` object
 #' @examplesIf rlang::is_installed("nprobust")
 #' library("dplyr")
-#' basic_config() %>%
-#'    add_moderator("Stratified", x2, x3) %>%
+#' basic_config() |>
+#'    add_moderator("Stratified", x2, x3) |>
 #'    add_moderator("KernelSmooth", x1, x4, x5) -> hte_cfg
 #' @export
 add_moderator <- function(hte_cfg, model_type, ..., .model_arguments = NULL) {
@@ -352,11 +352,11 @@ add_moderator <- function(hte_cfg, model_type, ..., .model_arguments = NULL) {
 #' Journal of the American Statistical Association, 1-14.
 #' @examples
 #' library("dplyr")
-#' basic_config() %>%
+#' basic_config() |>
 #'    add_vimp(linear_only = TRUE) -> hte_cfg
 #' @examplesIf rlang::is_installed(c("SuperLearner", "vimp", "quadprog"))
-#' basic_config() %>%
-#'    add_effect_model("SL.glm.interaction") %>%
+#' basic_config() |>
+#'    add_effect_model("SL.glm.interaction") |>
 #'    add_vimp(sample_splitting = FALSE) -> hte_cfg
 #' @export
 add_vimp <- function(hte_cfg, sample_splitting = TRUE, linear_only = FALSE) {
@@ -375,7 +375,7 @@ add_vimp <- function(hte_cfg, sample_splitting = TRUE, linear_only = FALSE) {
 #' @return Updated `HTE_cfg` object
 #' @examples
 #' library("dplyr")
-#' basic_config() %>%
+#' basic_config() |>
 #'    remove_vimp() -> hte_cfg
 #' @export
 remove_vimp <- function(hte_cfg) {

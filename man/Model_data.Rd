@@ -24,7 +24,7 @@ df <- dplyr::tibble(
     x1 = rnorm(100),
     x2 = rnorm(100),
     x3 = sample(4, 100, replace = TRUE)
-) \%>\% dplyr::mutate(
+) |> dplyr::mutate(
     y = x1 + x2 + x3 + rnorm(100),
     x3 = factor(x3)
 )
@@ -98,7 +98,7 @@ df <- dplyr::tibble(
     x1 = rnorm(100),
     x2 = rnorm(100),
     x3 = sample(4, 100, replace = TRUE)
-) \%>\% dplyr::mutate(
+) |> dplyr::mutate(
     y = x1 + x2 + x3 + rnorm(100),
     x3 = factor(x3)
 )

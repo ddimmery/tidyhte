@@ -80,11 +80,11 @@ For a quick start with default settings, simply use `basic_config()`:
 library(tidyhte)
 
 # Use all defaults - linear models for nuisance functions
-results <- data %>%
-  attach_config(basic_config()) %>%
-  make_splits(user_id) %>%
-  produce_plugin_estimates(outcome, treatment, x1, x2, x3) %>%
-  construct_pseudo_outcomes(outcome, treatment) %>%
+results <- data |>
+  attach_config(basic_config()) |>
+  make_splits(user_id) |>
+  produce_plugin_estimates(outcome, treatment, x1, x2, x3) |>
+  construct_pseudo_outcomes(outcome, treatment) |>
   estimate_QoI(x1, x2)
 ```
 
@@ -163,12 +163,12 @@ API. For complete examples with data, see
 library(tidyhte)
 library(dplyr)
 
-hte_cfg <- basic_config() %>%
-  add_propensity_score_model("SL.glmnet") %>%
-  add_outcome_model("SL.glmnet") %>%
-  add_effect_model("SL.glmnet") %>%
-  add_moderator("Stratified", x1, x2) %>%
-  add_moderator("KernelSmooth", x3) %>%
+hte_cfg <- basic_config() |>
+  add_propensity_score_model("SL.glmnet") |>
+  add_outcome_model("SL.glmnet") |>
+  add_effect_model("SL.glmnet") |>
+  add_moderator("Stratified", x1, x2) |>
+  add_moderator("KernelSmooth", x3) |>
   add_vimp(sample_splitting = FALSE)
 ```
 
@@ -183,17 +183,17 @@ requests the non-linear estimator, which needs an effect-model ensemble.
 # Running an Analysis
 
 ``` r
-data <- data %>%
-  attach_config(hte_cfg) %>%
-  make_splits(userid, .num_splits = 12) %>%
+data <- data |>
+  attach_config(hte_cfg) |>
+  make_splits(userid, .num_splits = 12) |>
   produce_plugin_estimates(
     outcome_variable,
     treatment_variable,
     covariate1, covariate2, covariate3, covariate4, covariate5, covariate6
-  ) %>%
+  ) |>
   construct_pseudo_outcomes(outcome_variable, treatment_variable)
 
-results <- data %>%
+results <- data |>
   estimate_QoI(covariate1, covariate2)
 ```
 
@@ -201,7 +201,7 @@ Getting information on estimated CATEs for a moderator not included
 previously would just require rerunning the final line:
 
 ``` r
-results <- data %>%
+results <- data |>
   estimate_QoI(covariate3)
 ```
 
@@ -209,14 +209,14 @@ Replicating this on a new outcome would be as simple as running the
 following, with no reconfiguration necessary.
 
 ``` r
-results <- data %>%
-  attach_config(hte_cfg) %>%
+results <- data |>
+  attach_config(hte_cfg) |>
   produce_plugin_estimates(
     second_outcome_variable,
     treatment_variable,
     covariate1, covariate2, covariate3, covariate4, covariate5, covariate6
-  ) %>%
-  construct_pseudo_outcomes(second_outcome_variable, treatment_variable) %>%
+  ) |>
+  construct_pseudo_outcomes(second_outcome_variable, treatment_variable) |>
   estimate_QoI(covariate1, covariate2)
 ```
 
@@ -226,19 +226,19 @@ outcomes in an easy way:
 ``` r
 library("foreach")
 
-data <- data %>%
-  attach_config(hte_cfg) %>%
+data <- data |>
+  attach_config(hte_cfg) |>
   make_splits(userid, .num_splits = 12)
 
 foreach(outcome_str = list_of_outcome_strs, .combine = "bind_rows") %do% {
-  data %>%
+  data |>
     produce_plugin_estimates(
       .data[[outcome_str]],
       treatment_variable,
       covariate1, covariate2, covariate3, covariate4, covariate5, covariate6
-    ) %>%
-    construct_pseudo_outcomes(outcome, treatment_variable) %>%
-    estimate_QoI(covariate1, covariate2) %>%
+    ) |>
+    construct_pseudo_outcomes(outcome, treatment_variable) |>
+    estimate_QoI(covariate1, covariate2) |>
     mutate(outcome = outcome_str)
 }
 ```
@@ -260,9 +260,9 @@ library(doParallel)
 registerDoParallel(cores = 4)
 
 foreach(outcome_str = outcome_list_str, .combine = "bind_rows") %dopar% {
-  data %>%
-    produce_plugin_estimates(.data[[outcome_str]], treatment, covariates) %>%
-    construct_pseudo_outcomes(.data[[outcome_str]], treatment) %>%
+  data |>
+    produce_plugin_estimates(.data[[outcome_str]], treatment, covariates) |>
+    construct_pseudo_outcomes(.data[[outcome_str]], treatment) |>
     estimate_QoI(moderators)
 }
 ```

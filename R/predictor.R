@@ -212,8 +212,8 @@ KernelSmoothPredictor <- R6::R6Class("KernelSmoothPredictor",
           eval = eval_pts
         )
       } else {
-        agg_tbl <- dplyr::tibble(y = self$label, x = self$covariates) %>%
-          dplyr::group_by(x) %>%
+        agg_tbl <- dplyr::tibble(y = self$label, x = self$covariates) |>
+          dplyr::group_by(x) |>
           dplyr::summarize(y = mean(y), n = dplyr::n())
         agg_y <- agg_tbl$y
         agg_x <- agg_tbl$x
@@ -250,7 +250,6 @@ KernelSmoothPredictor <- R6::R6Class("KernelSmoothPredictor",
 
 #' @noRd
 #' @importFrom stats sd
-#' @importFrom magrittr %>%
 #' @keywords internal
 StratifiedPredictor <- R6::R6Class("StratifiedPredictor",
   inherit = Predictor,
@@ -267,8 +266,8 @@ StratifiedPredictor <- R6::R6Class("StratifiedPredictor",
         y = data$label,
         cluster = data$cluster,
         weights = data$weights
-      ) %>%
-        dplyr::group_by(x) %>%
+      ) |>
+        dplyr::group_by(x) |>
         dplyr::summarize(
           estimate = stats::weighted.mean(y, w = weights),
           std_error = clustered_se_of_mean(y, cluster, weights = weights),
@@ -280,17 +279,17 @@ StratifiedPredictor <- R6::R6Class("StratifiedPredictor",
       # return the means for the requested buckets
       # check the overlap between requested buckets and available ones
       unq_vals <- unique(unlist(data$model_frame))
-      dplyr::tibble(x = unq_vals, idx = seq_len(length(unq_vals))) %>%
-        dplyr::inner_join(self$map, by = "x") %>%
-        dplyr::arrange(idx) %>%
+      dplyr::tibble(x = unq_vals, idx = seq_along(unq_vals)) |>
+        dplyr::inner_join(self$map, by = "x") |>
+        dplyr::arrange(idx) |>
         dplyr::select(x, estimate, sample_size)
     },
     predict_se = function(data) {
       # return mean and std err for requested buckets
       unq_vals <- unique(unlist(data$model_frame))
-      dplyr::tibble(x = unq_vals, idx = seq_len(length(unq_vals))) %>%
-        dplyr::inner_join(self$map, by = "x") %>%
-        dplyr::arrange(idx) %>%
+      dplyr::tibble(x = unq_vals, idx = seq_along(unq_vals)) |>
+        dplyr::inner_join(self$map, by = "x") |>
+        dplyr::arrange(idx) |>
         dplyr::select(x, estimate, std_error, sample_size)
     }
   )

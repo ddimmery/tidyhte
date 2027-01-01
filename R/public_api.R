@@ -19,14 +19,14 @@
 #' penguins$unitid = seq_len(nrow(penguins))
 #' penguins$propensity = rep(0.5, nrow(penguins))
 #' penguins$treatment = rbinom(nrow(penguins), 1, penguins$propensity)
-#' cfg <- basic_config() %>%
-#' add_known_propensity_score("propensity") %>%
-#' add_outcome_model("SL.glm.interaction") %>%
+#' cfg <- basic_config() |>
+#' add_known_propensity_score("propensity") |>
+#' add_outcome_model("SL.glm.interaction") |>
 #' remove_vimp()
-#' attach_config(penguins, cfg) %>%
-#' make_splits(unitid, .num_splits = 4) %>%
-#' produce_plugin_estimates(outcome = body_mass_g, treatment = treatment, species, sex) %>%
-#' construct_pseudo_outcomes(body_mass_g, treatment) %>%
+#' attach_config(penguins, cfg) |>
+#' make_splits(unitid, .num_splits = 4) |>
+#' produce_plugin_estimates(outcome = body_mass_g, treatment = treatment, species, sex) |>
+#' construct_pseudo_outcomes(body_mass_g, treatment) |>
 #' estimate_QoI(species, sex)
 #' @export
 attach_config <- function(data, .HTE_cfg) {
@@ -60,16 +60,15 @@ attach_config <- function(data, .HTE_cfg) {
 #' penguins$unitid = seq_len(nrow(penguins))
 #' penguins$propensity = rep(0.5, nrow(penguins))
 #' penguins$treatment = rbinom(nrow(penguins), 1, penguins$propensity)
-#' cfg <- basic_config() %>%
-#' add_known_propensity_score("propensity") %>%
-#' add_outcome_model("SL.glm.interaction") %>%
+#' cfg <- basic_config() |>
+#' add_known_propensity_score("propensity") |>
+#' add_outcome_model("SL.glm.interaction") |>
 #' remove_vimp()
-#' attach_config(penguins, cfg) %>%
-#' make_splits(unitid, .num_splits = 4) %>%
-#' produce_plugin_estimates(outcome = body_mass_g, treatment = treatment, species, sex) %>%
-#' construct_pseudo_outcomes(body_mass_g, treatment) %>%
+#' attach_config(penguins, cfg) |>
+#' make_splits(unitid, .num_splits = 4) |>
+#' produce_plugin_estimates(outcome = body_mass_g, treatment = treatment, species, sex) |>
+#' construct_pseudo_outcomes(body_mass_g, treatment) |>
 #' estimate_QoI(species, sex)
-#' @importFrom magrittr %>%
 #' @importFrom stats model.matrix
 #' @importFrom tibble as_tibble
 #' @export
@@ -102,13 +101,13 @@ make_splits <- function(data, identifier, ..., .num_splits) {
       stats::model.matrix(~. + 0, dplyr::select(ok_data, !!!dots))
     )
     block_data$id_col <- ok_data[[rlang::as_name(identifier)]]
-    block_data <- block_data %>%
-      dplyr::group_by(.data$id_col) %>%
+    block_data <- block_data |>
+      dplyr::group_by(.data$id_col) |>
       dplyr::summarize_all(mean)
     ids <- block_data$id_col
-    qb <- block_data %>%
-      dplyr::select(!dplyr::matches("id_col")) %>%
-      as.matrix() %>%
+    qb <- block_data |>
+      dplyr::select(!dplyr::matches("id_col")) |>
+      as.matrix() |>
       quickblock::quickblock(size_constraint = .num_splits)
     splits <- quickblock::assign_treatment(qb, treatments = 1:.num_splits)
     split_data <- dplyr::tibble(ids = ids, .split_id = splits)
@@ -117,19 +116,19 @@ make_splits <- function(data, identifier, ..., .num_splits) {
     num_per_split <- as.integer(
       floor(length(unique(ok_data[[rlang::as_name(identifier)]])) / .num_splits)
     )
-    split_data <- ok_data %>%
-      dplyr::group_by({{ identifier }}) %>%
-      dplyr::tally() %>%
+    split_data <- ok_data |>
+      dplyr::group_by({{ identifier }}) |>
+      dplyr::tally() |>
       dplyr::mutate(
         .split_id = sample(c(
           rep(1:.num_splits, rep(num_per_split, .num_splits)),
           sample(.num_splits, dplyr::n() - .num_splits * num_per_split)
         ))
-      ) %>%
+      ) |>
       dplyr::select({{ identifier }}, ".split_id")
   }
   data <- dplyr::left_join(
-    data %>% dplyr::select(!dplyr::starts_with(".split_id")),
+    data |> dplyr::select(!dplyr::starts_with(".split_id")),
     split_data,
     by = rlang::as_name(identifier)
   )
@@ -169,14 +168,14 @@ make_splits <- function(data, identifier, ..., .num_splits) {
 #' penguins$unitid = seq_len(nrow(penguins))
 #' penguins$propensity = rep(0.5, nrow(penguins))
 #' penguins$treatment = rbinom(nrow(penguins), 1, penguins$propensity)
-#' cfg <- basic_config() %>%
-#' add_known_propensity_score("propensity") %>%
-#' add_outcome_model("SL.glm.interaction") %>%
+#' cfg <- basic_config() |>
+#' add_known_propensity_score("propensity") |>
+#' add_outcome_model("SL.glm.interaction") |>
 #' remove_vimp()
-#' attach_config(penguins, cfg) %>%
-#' make_splits(unitid, .num_splits = 4) %>%
-#' produce_plugin_estimates(outcome = body_mass_g, treatment = treatment, species, sex) %>%
-#' construct_pseudo_outcomes(body_mass_g, treatment) %>%
+#' attach_config(penguins, cfg) |>
+#' make_splits(unitid, .num_splits = 4) |>
+#' produce_plugin_estimates(outcome = body_mass_g, treatment = treatment, species, sex) |>
+#' construct_pseudo_outcomes(body_mass_g, treatment) |>
 #' estimate_QoI(species, sex)
 #' @importFrom progress progress_bar
 #' @importFrom dplyr matches left_join select
@@ -267,10 +266,10 @@ produce_plugin_estimates <- function(data, outcome, treatment, ..., .weights = N
   ok_data$.mu1_hat <- mu1_hat
   ok_data$.mu0_hat <- mu0_hat
   data <- dplyr::left_join(
-    data %>% dplyr::select(!dplyr::matches(c(".pi_hat", ".mu1_hat", ".mu0_hat"))),
-    ok_data %>% dplyr::select(".row_id", ".pi_hat", ".mu1_hat", ".mu0_hat"),
+    data |> dplyr::select(!dplyr::matches(c(".pi_hat", ".mu1_hat", ".mu0_hat"))),
+    ok_data |> dplyr::select(".row_id", ".pi_hat", ".mu1_hat", ".mu0_hat"),
     by = ".row_id"
-  ) %>%
+  ) |>
     dplyr::select(!dplyr::matches(".row_id"))
   attr(data, "SL_coefs") <- SL_coefs
   attr(data, "weights") <- rlang::as_name(.weights)
@@ -298,14 +297,14 @@ produce_plugin_estimates <- function(data, outcome, treatment, ..., .weights = N
 #' penguins$unitid = seq_len(nrow(penguins))
 #' penguins$propensity = rep(0.5, nrow(penguins))
 #' penguins$treatment = rbinom(nrow(penguins), 1, penguins$propensity)
-#' cfg <- basic_config() %>%
-#' add_known_propensity_score("propensity") %>%
-#' add_outcome_model("SL.glm.interaction") %>%
+#' cfg <- basic_config() |>
+#' add_known_propensity_score("propensity") |>
+#' add_outcome_model("SL.glm.interaction") |>
 #' remove_vimp()
-#' attach_config(penguins, cfg) %>%
-#' make_splits(unitid, .num_splits = 4) %>%
-#' produce_plugin_estimates(outcome = body_mass_g, treatment = treatment, species, sex) %>%
-#' construct_pseudo_outcomes(body_mass_g, treatment) %>%
+#' attach_config(penguins, cfg) |>
+#' make_splits(unitid, .num_splits = 4) |>
+#' produce_plugin_estimates(outcome = body_mass_g, treatment = treatment, species, sex) |>
+#' construct_pseudo_outcomes(body_mass_g, treatment) |>
 #' estimate_QoI(species, sex)
 #' @export
 #' @importFrom rlang .env
@@ -428,6 +427,6 @@ estimate_QoI <- function(
     result_list <- c(result_list, list(result))
   }
   col_order <- c("estimand", "term", "value", "level", "estimate", "std_error")
-  dplyr::bind_rows(!!!result_list) %>%
-    dplyr::select(intersect(col_order, names(.env$.)))
+  dplyr::bind_rows(!!!result_list) |>
+    dplyr::select(dplyr::any_of(col_order))
 }
