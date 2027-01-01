@@ -106,7 +106,10 @@ ATE should be returned.</p></dd>
 
 <dt><code>predictions</code></dt>
 <dd><p>Logical flag indicating whether estimates of
-the CATE for every unit should be returned.</p></dd>
+the CATE for every unit should be returned. These come from the
+effect model, which is fit on the <code>model_covariates</code> of <code>pcate</code>
+or, when no <code>pcate</code> is configured, on the moderators passed to
+<code><a href="estimate_QoI.html">estimate_QoI()</a></code>.</p></dd>
 
 
 </dl><p></p></div>
@@ -163,7 +166,9 @@ Treatment Effect (ATE) or not.</p></dd>
 
 <dt><code>predictions</code></dt>
 <dd><p>A logical flag for whether to return predictions
-of the CATE for every unit or not.</p></dd>
+of the CATE for every unit or not. These come from the effect model,
+which is fit on the <code>model_covariates</code> of <code>pcate</code> or, when no <code>pcate</code>
+is configured, on the moderators passed to <code><a href="estimate_QoI.html">estimate_QoI()</a></code>.</p></dd>
 
 
 </dl><p></p></div>
