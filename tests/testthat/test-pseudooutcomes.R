@@ -126,3 +126,28 @@ test_that("Construct Plugin Pseudo-outcomes", {
   )
   checkmate::expect_data_frame(data4)
 })
+
+test_that("Accepts the .data pronoun and strings (#13)", {
+  expected <- construct_pseudo_outcomes(
+    E$data3, {{ outcome_variable }}, {{ treatment_variable }}
+  )
+  outcome_str <- "y"
+  treatment_str <- "a"
+  pronoun <- construct_pseudo_outcomes(
+    E$data3, .data[[outcome_str]], .data[[treatment_str]]
+  )
+  expect_equal(pronoun$.pseudo_outcome, expected$.pseudo_outcome)
+  expect_identical(attr(pronoun, "outcome"), "y")
+  expect_identical(attr(pronoun, "treatment"), "a")
+
+  string <- construct_pseudo_outcomes(E$data3, "y", "a")
+  expect_equal(string$.pseudo_outcome, expected$.pseudo_outcome)
+  expect_identical(attr(string, "outcome"), "y")
+})
+
+test_that("Errors when outcome is not a single column", {
+  expect_error(
+    construct_pseudo_outcomes(E$data3, c(y, x1), a),
+    "exactly one column"
+  )
+})

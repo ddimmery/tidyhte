@@ -1,5 +1,9 @@
 # tidyhte (current)
 
+* `construct_pseudo_outcomes()` now accepts the `.data[["name"]]` pronoun for `outcome` and
+  `treatment`, as `produce_plugin_estimates()` already did (#13). Previously this failed with
+  "Can't convert a call to a string", which broke the multi-outcome `foreach` examples in the
+  README. The README example which passed an undefined `outcome` variable is also fixed.
 * Fixed silently wrong predictions for character (and logical) covariates under cross-fitting
   (#12). Design matrices were built separately for every fold, so a fold lacking a level of a
   covariate was encoded differently from the data the model was fit on, and the predictors

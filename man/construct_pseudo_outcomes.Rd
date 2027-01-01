@@ -10,7 +10,9 @@ construct_pseudo_outcomes(data, outcome, treatment, type = "dr")
 \item{data}{dataframe (already prepared with \code{attach_config}, \code{make_splits},
 and \code{produce_plugin_estimates})}
 
-\item{outcome}{Unquoted name of outcome variable.}
+\item{outcome}{Unquoted name of outcome variable. Anything which selects a single
+column is accepted, including the \code{.data[["name"]]} pronoun (useful when looping
+over outcomes whose names are held in strings).}
 
 \item{treatment}{Unquoted name of treatment variable.}
 

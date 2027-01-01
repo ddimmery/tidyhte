@@ -237,7 +237,7 @@ foreach(outcome_str = list_of_outcome_strs, .combine = "bind_rows") %do% {
       treatment_variable,
       covariate1, covariate2, covariate3, covariate4, covariate5, covariate6
     ) |>
-    construct_pseudo_outcomes(outcome, treatment_variable) |>
+    construct_pseudo_outcomes(.data[[outcome_str]], treatment_variable) |>
     estimate_QoI(covariate1, covariate2) |>
     mutate(outcome = outcome_str)
 }
