@@ -38,7 +38,7 @@ of the conditional expectation of the pseudo-outcome."><!-- mathjax --><script s
 
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu"><li>
+  <ul class="dropdown-menu"><li>
       <a href="../articles/methodological_details.html">Methodological details</a>
     </li>
     <li>
@@ -102,6 +102,15 @@ with <code>SuperLearner::listWrappers("SL")</code></p></dd>
     <div id="value">
     <h2>Value</h2>
     <p>Updated <code>HTE_cfg</code> object</p>
+    </div>
+    <div id="details">
+    <h2>Details</h2>
+    <p>If the current model is not a <code>SuperLearner</code> ensemble (e.g. the
+default <code>GLM_cfg</code> of <code><a href="basic_config.html">basic_config()</a></code>), it is replaced with a new
+<code>SLEnsemble_cfg</code> starting from the linear <code>"SL.glm"</code> learner; replacing the
+default GLM also requests the <code>SL_risk</code> and <code>SL_coefs</code> diagnostics. This
+requires the optional <code>SuperLearner</code> package: in an interactive session you
+are offered to install it, and otherwise this errors.</p>
     </div>
 
     <div id="ref-examples">

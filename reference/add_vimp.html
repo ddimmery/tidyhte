@@ -37,7 +37,7 @@
 
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu"><li>
+  <ul class="dropdown-menu"><li>
       <a href="../articles/methodological_details.html">Methodological details</a>
     </li>
     <li>
@@ -95,12 +95,24 @@ moderators with non-null importance.</p></dd>
 <dt id="arg-linear-only">linear_only<a class="anchor" aria-label="anchor" href="#arg-linear-only"></a></dt>
 <dd><p>Logical indicating whether the variable importance should use only a single
 linear-only model. Variable importance measure will only be consistent for the population
-quantity if the true model of pseudo-outcomes is linear.</p></dd>
+quantity if the true model of pseudo-outcomes is linear. Non-linear variable
+importance requires the optional <code>vimp</code> and <code>SuperLearner</code> packages;
+<code>linear_only = TRUE</code> requires neither.</p></dd>
 
 </dl></div>
     <div id="value">
     <h2>Value</h2>
     <p>Updated <code>HTE_cfg</code> object</p>
+    </div>
+    <div id="details">
+    <h2>Details</h2>
+    <p>Non-linear variable importance (the default here) needs the optional <code>vimp</code>
+and <code>quadprog</code> packages (you are offered to install them in an interactive
+session; otherwise this errors) and re-fits the effect model with
+<code>SuperLearner</code>, so the effect model must be a <code>SuperLearner</code> ensemble (see
+<code><a href="add_effect_model.html">add_effect_model()</a></code>). That is checked when <code><a href="produce_plugin_estimates.html">produce_plugin_estimates()</a></code>
+starts, before any model is fit, so the order of the recipe steps does not
+matter. <code><a href="basic_config.html">basic_config()</a></code> uses <code>linear_only = TRUE</code>.</p>
     </div>
     <div id="references">
     <h2>References</h2>
@@ -117,6 +129,9 @@ Journal of the American Statistical Association, 1-14.</p></li>
     <h2>Examples</h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://dplyr.tidyverse.org" class="external-link">"dplyr"</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="basic_config.html">basic_config</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
+<span class="r-in"><span>   <span class="fu">add_vimp</span><span class="op">(</span>linear_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="va">hte_cfg</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="basic_config.html">basic_config</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
+<span class="r-in"><span>   <span class="fu"><a href="add_effect_model.html">add_effect_model</a></span><span class="op">(</span><span class="st">"SL.glm.interaction"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
 <span class="r-in"><span>   <span class="fu">add_vimp</span><span class="op">(</span>sample_splitting <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="va">hte_cfg</span></span></span>
 </code></pre></div>
     </div>

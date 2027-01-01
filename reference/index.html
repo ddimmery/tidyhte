@@ -37,7 +37,7 @@
 
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu"><li>
+  <ul class="dropdown-menu"><li>
       <a href="../articles/methodological_details.html">Methodological details</a>
     </li>
     <li>
@@ -166,7 +166,7 @@
         <td><p>Configuration for a Kernel Smoother</p></td>
       </tr></tbody><tbody><tr><th colspan="2">
           <h3 id="models-for-nuisance-functions">Models for nuisance functions <a href="#models-for-nuisance-functions" class="anchor" aria-hidden="true"></a></h3>
-          <p class="section-desc"></p><p>These models are most useful for estimating nuisance functions in the course of HTE estimation. In particular, <code>Known_cfg</code> may be used when the propensity score is known ex ante, while <code>SLEnsemble_cfg</code> may be used when a SuperLearner ensemble of machine learning models should be used to estimate an unknown nuisance function.</p>
+          <p class="section-desc"></p><p>These models are most useful for estimating nuisance functions in the course of HTE estimation. In particular, <code>Known_cfg</code> may be used when the propensity score is known ex ante, while <code>SLEnsemble_cfg</code> may be used when a SuperLearner ensemble of machine learning models should be used to estimate an unknown nuisance function. <code>GLM_cfg</code> fits a single base-R GLM and requires no optional packages.</p>
         </th>
       </tr></tbody><tbody><tr><td>
           <p><code><a href="Known_cfg.html">Known_cfg</a></code> </p>
@@ -176,6 +176,10 @@
           <p><code><a href="Constant_cfg.html">Constant_cfg</a></code> </p>
         </td>
         <td><p>Configuration of a Constant Estimator</p></td>
+      </tr><tr><td>
+          <p><code><a href="GLM_cfg.html">GLM_cfg</a></code> </p>
+        </td>
+        <td><p>Configuration of a Generalized Linear Model</p></td>
       </tr><tr><td>
           <p><code><a href="SLEnsemble_cfg.html">SLEnsemble_cfg</a></code> </p>
         </td>
