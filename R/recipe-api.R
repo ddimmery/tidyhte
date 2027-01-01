@@ -342,7 +342,7 @@ moderator_names <- function(quos, env = rlang::caller_env(), user_env = rlang::c
     if (rlang::quo_is_symbol(quo) && !is.character(value)) {
       name <- rlang::as_name(quo)
       lifecycle::deprecate_warn(
-        "1.0.5",
+        "1.1.0",
         I("Passing unquoted moderator names to `add_moderator()`"),
         details = paste0(
           "Please use strings instead, e.g. `add_moderator(hte_cfg, \"Stratified\", \"",
