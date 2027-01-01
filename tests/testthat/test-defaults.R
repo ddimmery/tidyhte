@@ -234,6 +234,32 @@ test_that("the full pipeline runs with the default GLMs and no optional packages
   expect_false(any(is.na(fx$data$.pseudo_outcome_hat)))
 })
 
+test_that("predictions can be requested without a PCATE config", {
+  mock_no_suggests()
+  cfg <- basic_config() %>% remove_vimp()
+  cfg$qoi$predictions <- TRUE
+  expect_null(cfg$qoi$pcate)
+
+  d <- attach_config(data, cfg) %>% make_splits(uid, .num_splits = 4)
+  d <- suppressWarnings(produce_plugin_estimates(d, y, a, x1, x2, x3))
+  d <- construct_pseudo_outcomes(d, y, a)
+  # The effect model is fit on the moderators when there are no PCATE covariates.
+  expect_no_warning(result <- estimate_QoI(d, x1, x2))
+  preds <- dplyr::filter(result, estimand == "Predicted CATE")
+  expect_equal(nrow(preds), n)
+  expect_false(any(is.na(preds$estimate)))
+  expect_false("PCATE" %in% result$estimand)
+  # The true CATE is 1 + 0.5 * x1, so predictions should track x1.
+  expect_gt(cor(preds$estimate, data$x1), 0.5)
+
+  # With no moderators at all there is nothing to fit the effect model on.
+  expect_error(
+    suppressMessages(estimate_QoI(d)),
+    "require covariates for the effect model",
+    class = "tidyhte_error_config"
+  )
+})
+
 test_that("with a known propensity score only the other default models are reported", {
   mock_no_suggests()
   cfg <- basic_config() %>%
