@@ -310,7 +310,10 @@ QoI_cfg <- R6::R6Class("QoI_cfg",
     #' ATE should be returned.
     ate = logical(),
     #' @field predictions Logical flag indicating whether estimates of
-    #' the CATE for every unit should be returned.
+    #' the CATE for every unit should be returned. These come from the
+    #' effect model, which is fit on the `model_covariates` of `pcate`
+    #' or, when no `pcate` is configured, on the moderators passed to
+    #' [estimate_QoI()].
     predictions = logical(),
 
     #' @description
@@ -327,7 +330,9 @@ QoI_cfg <- R6::R6Class("QoI_cfg",
     #' @param ate A logical flag for whether to calculate the Average
     #' Treatment Effect (ATE) or not.
     #' @param predictions A logical flag for whether to return predictions
-    #' of the CATE for every unit or not.
+    #' of the CATE for every unit or not. These come from the effect model,
+    #' which is fit on the `model_covariates` of `pcate` or, when no `pcate`
+    #' is configured, on the moderators passed to [estimate_QoI()].
     #' @return A new `Diagnostics_cfg` object.
     #' @examples
     #' mcate_cfg <- MCATE_cfg$new(cfgs = list(x1 = Stratified_cfg$new(covariate = "x1")))

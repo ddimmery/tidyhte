@@ -15,6 +15,8 @@
   `add_*_model()` turns it into a `SuperLearner` ensemble and requests those diagnostics.
 * Anything that needs `SuperLearner` (adding learners, non-linear variable importance) errors if it
   is missing, after offering to install it in interactive sessions.
+* `estimate_QoI()` no longer fails when `predictions = TRUE` is set on a `QoI_cfg` without a
+  `PCATE_cfg`: the effect model is then fit on the moderators passed to `estimate_QoI()` (#10).
 * `add_vimp()` now honours its `linear_only` argument (previously it was silently ignored).
   Non-linear variable importance without a `SuperLearner` effect model is reported as a
   configuration error when `produce_plugin_estimates()` starts, before any model is fit.

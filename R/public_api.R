@@ -350,7 +350,19 @@ estimate_QoI <- function(
     result_list <- c(result_list, list(dplyr::mutate(result, estimand = "MCATE")))
   }
   if (!is.null(.QoI_cfg$pcate) || .QoI_cfg$predictions) {
-    covs <- rlang::syms(.QoI_cfg$pcate$model_covariates)
+    if (is.null(.QoI_cfg$pcate)) {
+      # Without a PCATE config there is no explicit list of covariates for the
+      # effect model, so it is fit on the moderators.
+      covs <- dots
+    } else {
+      covs <- rlang::syms(.QoI_cfg$pcate$model_covariates)
+    }
+    if (length(covs) == 0) {
+      abort_config(paste0(
+        "Predictions of the CATE require covariates for the effect model. ",
+        "Pass moderators to `estimate_QoI()` or define them in the QoI configuration."
+      ))
+    }
     fx_mod <- fit_fx_predictor(
       data,
       {{ weights }},

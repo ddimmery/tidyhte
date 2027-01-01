@@ -67,7 +67,10 @@ model diagnostics to calculate.}
 ATE should be returned.}
 
 \item{\code{predictions}}{Logical flag indicating whether estimates of
-the CATE for every unit should be returned.}
+the CATE for every unit should be returned. These come from the
+effect model, which is fit on the \code{model_covariates} of \code{pcate}
+or, when no \code{pcate} is configured, on the moderators passed to
+\code{\link[=estimate_QoI]{estimate_QoI()}}.}
 }
 \if{html}{\out{</div>}}
 }
@@ -114,7 +117,9 @@ model diagnostics to calculate.}
 Treatment Effect (ATE) or not.}
 
 \item{\code{predictions}}{A logical flag for whether to return predictions
-of the CATE for every unit or not.}
+of the CATE for every unit or not. These come from the effect model,
+which is fit on the \code{model_covariates} of \code{pcate} or, when no \code{pcate}
+is configured, on the moderators passed to \code{\link[=estimate_QoI]{estimate_QoI()}}.}
 }
 \if{html}{\out{</div>}}
 }
