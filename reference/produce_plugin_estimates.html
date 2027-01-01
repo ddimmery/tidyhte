@@ -95,20 +95,23 @@ conditional expectation of the control and treatment potential outcome surfaces
 
 
 <dt id="arg-outcome">outcome<a class="anchor" aria-label="anchor" href="#arg-outcome"></a></dt>
-<dd><p>Unquoted name of the outcome variable.</p></dd>
+<dd><p>&lt;<code><a href="https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html" class="external-link">tidy-select</a></code>&gt; The outcome variable (a single
+column).</p></dd>
 
 
 <dt id="arg-treatment">treatment<a class="anchor" aria-label="anchor" href="#arg-treatment"></a></dt>
-<dd><p>Unquoted name of the treatment variable.</p></dd>
+<dd><p>&lt;<code><a href="https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html" class="external-link">tidy-select</a></code>&gt; The treatment variable (a single
+column).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Unquoted names of covariates to include in the models of the nuisance functions.</p></dd>
+<dd><p>&lt;<code><a href="https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html" class="external-link">tidy-select</a></code>&gt; Covariates to include in the models of
+the nuisance functions.</p></dd>
 
 
 <dt id="arg--weights">.weights<a class="anchor" aria-label="anchor" href="#arg--weights"></a></dt>
-<dd><p>Unquoted name of weights column. If NULL, all analysis will assume weights
-are all equal to one and sample-based quantities will be returned.</p></dd>
+<dd><p>&lt;<code><a href="https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html" class="external-link">tidy-select</a></code>&gt; The weights column. If NULL, all
+analysis will assume weights are all equal to one and sample-based quantities will be returned.</p></dd>
 
 </dl></div>
     <div id="details">
@@ -121,6 +124,24 @@ See the "Default models and optional dependencies" section of <code><a href="bas
 <p>To see an example analysis, read <code><a href="../articles/experimental_analysis.html">vignette("experimental_analysis")</a></code> in the context
 of an experiment, <code><a href="../articles/experimental_analysis.html">vignette("experimental_analysis")</a></code> for an observational study, or
 <code><a href="../articles/methodological_details.html">vignette("methodological_details")</a></code> for a deeper dive under the hood.</p>
+    </div>
+    <div id="selecting-columns">
+    <h2>Selecting columns</h2>
+
+
+<p>Every argument of <code><a href="make_splits.html">make_splits()</a></code>, <code>produce_plugin_estimates()</code>,
+<code><a href="construct_pseudo_outcomes.html">construct_pseudo_outcomes()</a></code> and <code><a href="estimate_QoI.html">estimate_QoI()</a></code> which refers to columns of the data is a
+<a href="https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html" class="external-link">tidy selection</a>, as in <code><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">dplyr::select()</a></code>. Interactively, just type
+the names of the columns:</p>
+<p></p><div class="sourceCode r"><pre><code><span><span class="fu"><a href="../reference/produce_plugin_estimates.html">produce_plugin_estimates</a></span><span class="op">(</span><span class="va">data</span>, <span class="va">y</span>, <span class="va">a</span>, <span class="va">x1</span>, <span class="va">x2</span><span class="op">)</span></span></code></pre><p></p></div>
+<p>When the names of the columns are held in character vectors (for instance, when looping over
+a number of outcomes), wrap them in <a href="https://dplyr.tidyverse.org/reference/reexports.html" class="external-link">all_of()</a>:</p>
+<p></p><div class="sourceCode r"><pre><code><span><span class="va">outcome_name</span> <span class="op">&lt;-</span> <span class="st">"y"</span></span>
+<span><span class="va">covariate_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x1"</span>, <span class="st">"x2"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/produce_plugin_estimates.html">produce_plugin_estimates</a></span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of</a></span><span class="op">(</span><span class="va">outcome_name</span><span class="op">)</span>, <span class="va">a</span>, <span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of</a></span><span class="op">(</span><span class="va">covariate_names</span><span class="op">)</span><span class="op">)</span></span></code></pre><p></p></div>
+<p>Selection helpers such as <a href="https://dplyr.tidyverse.org/reference/reexports.html" class="external-link">starts_with()</a> may be used wherever more than
+one column is accepted. The outcome, treatment, identifier and weights must each select
+exactly one column.</p>
     </div>
     <div id="see-also">
     <h2>See also</h2>
