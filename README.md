@@ -167,8 +167,8 @@ hte_cfg <- basic_config() |>
   add_propensity_score_model("SL.glmnet") |>
   add_outcome_model("SL.glmnet") |>
   add_effect_model("SL.glmnet") |>
-  add_moderator("Stratified", x1, x2) |>
-  add_moderator("KernelSmooth", x3) |>
+  add_moderator("Stratified", "x1", "x2") |>
+  add_moderator("KernelSmooth", "x3") |>
   add_vimp(sample_splitting = FALSE)
 ```
 
@@ -233,15 +233,17 @@ data <- data |>
 foreach(outcome_str = list_of_outcome_strs, .combine = "bind_rows") %do% {
   data |>
     produce_plugin_estimates(
-      .data[[outcome_str]],
+      all_of(outcome_str),
       treatment_variable,
       covariate1, covariate2, covariate3, covariate4, covariate5, covariate6
     ) |>
-    construct_pseudo_outcomes(outcome, treatment_variable) |>
+    construct_pseudo_outcomes(all_of(outcome_str), treatment_variable) |>
     estimate_QoI(covariate1, covariate2) |>
     mutate(outcome = outcome_str)
 }
 ```
+
+Columns are chosen as in `dplyr::select()`: type their names directly, or, when the names are held in character vectors (as `outcome_str` is here), wrap them in `all_of()`. This works for every column argument, including sets of covariates and moderators (e.g. `estimate_QoI(all_of(moderator_strs))`).
 
 The function `estimate_QoI` returns results in a tibble format which
 makes it easy to manipulate or plot results.
@@ -259,11 +261,12 @@ can be easily supported using a parallel backend with `foreach`:
 library(doParallel)
 registerDoParallel(cores = 4)
 
-foreach(outcome_str = outcome_list_str, .combine = "bind_rows") %dopar% {
+foreach(outcome_str = list_of_outcome_strs, .combine = "bind_rows") %dopar% {
   data |>
-    produce_plugin_estimates(.data[[outcome_str]], treatment, covariates) |>
-    construct_pseudo_outcomes(.data[[outcome_str]], treatment) |>
-    estimate_QoI(moderators)
+    produce_plugin_estimates(all_of(outcome_str), treatment, all_of(covariate_strs)) |>
+    construct_pseudo_outcomes(all_of(outcome_str), treatment) |>
+    estimate_QoI(all_of(moderator_strs)) |>
+    mutate(outcome = outcome_str)
 }
 ```
 

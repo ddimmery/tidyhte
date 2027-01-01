@@ -10,9 +10,11 @@ construct_pseudo_outcomes(data, outcome, treatment, type = "dr")
 \item{data}{dataframe (already prepared with \code{attach_config}, \code{make_splits},
 and \code{produce_plugin_estimates})}
 
-\item{outcome}{Unquoted name of outcome variable.}
+\item{outcome}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> The outcome variable (a single
+column). See the "Selecting columns" section of \code{\link[=produce_plugin_estimates]{produce_plugin_estimates()}}.}
 
-\item{treatment}{Unquoted name of treatment variable.}
+\item{treatment}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> The treatment variable (a single
+column).}
 
 \item{type}{String representing how to construct the pseudo-outcome. Valid
 values are "dr" (the default), "ipw" and "plugin". See "Details" for more

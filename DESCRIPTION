@@ -49,5 +49,6 @@ Imports:
     purrr,
     R6,
     rlang,
-    tibble
+    tibble,
+    tidyselect
 VignetteBuilder: knitr

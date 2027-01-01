@@ -183,8 +183,8 @@ cfg <- basic_config() |>
   add_known_propensity_score("propensity_score") |>
   add_outcome_model("SL.glmnet", alpha = c(0.0, 1.0)) |>
   add_effect_model("SL.glmnet", alpha = c(0.0, 1.0)) |>
-  add_moderator("Stratified", species, island, sex, year) |>
-  add_moderator("KernelSmooth", bill_length_mm, bill_depth_mm, flipper_length_mm) |>
+  add_moderator("Stratified", "species", "island", "sex", "year") |>
+  add_moderator("KernelSmooth", "bill_length_mm", "bill_depth_mm", "flipper_length_mm") |>
   add_vimp(sample_splitting = FALSE)
 ```
 

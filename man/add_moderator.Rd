@@ -13,7 +13,10 @@ add_moderator(hte_cfg, model_type, ..., .model_arguments = NULL)
 Currently two model types are supported: \code{"Stratified"} for discrete moderators
 and \code{"KernelSmooth"} for continuous ones.}
 
-\item{...}{The (unquoted) names of the moderator variables.}
+\item{...}{Names of the moderator variables, as strings or character vectors
+(e.g. \verb{"x1", "x2"} or \code{c("x1", "x2")}). Unquoted names are deprecated. Moderators are only
+recorded by name here (there is no data to select from), so selection helpers such as
+\code{starts_with()} cannot be used.}
 
 \item{.model_arguments}{A named list from argument name to value to pass into the
 constructor for the model. See \code{Stratified_cfg} and \code{KernelSmooth_cfg} for more details.}
@@ -34,7 +37,7 @@ Consider whether other encodings would be more appropriate.
 \dontshow{if (rlang::is_installed("nprobust")) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library("dplyr")
 basic_config() |>
-   add_moderator("Stratified", x2, x3) |>
-   add_moderator("KernelSmooth", x1, x4, x5) -> hte_cfg
+   add_moderator("Stratified", "x2", "x3") |>
+   add_moderator("KernelSmooth", "x1", "x4", "x5") -> hte_cfg
 \dontshow{\}) # examplesIf}
 }

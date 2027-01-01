@@ -9,24 +9,26 @@
 #' will approximate averages (or models) of the underlying treatment effect.
 #' @param data dataframe (already prepared with `attach_config`, `make_splits`,
 #' and `produce_plugin_estimates`)
-#' @param outcome Unquoted name of outcome variable.
-#' @param treatment Unquoted name of treatment variable.
+#' @param outcome <[`tidy-select`][dplyr::dplyr_tidy_select]> The outcome variable (a single
+#' column). See the "Selecting columns" section of [produce_plugin_estimates()].
+#' @param treatment <[`tidy-select`][dplyr::dplyr_tidy_select]> The treatment variable (a single
+#' column).
 #' @param type String representing how to construct the pseudo-outcome. Valid
 #' values are "dr" (the default), "ipw" and "plugin". See "Details" for more
 #' discussion of these options.
 #' @seealso [attach_config()], [make_splits()], [produce_plugin_estimates()], [estimate_QoI()]
 #' @export
 construct_pseudo_outcomes <- function(data, outcome, treatment, type = "dr") {
-  outcome <- rlang::enexpr(outcome)
-  treatment <- rlang::enexpr(treatment)
-  YA <- unlist(dplyr::select(data, {{ outcome }}))
-  A <- unlist(dplyr::select(data, {{ treatment }}))
+  outcome_name <- resolve_col(data, rlang::enquo(outcome), "outcome")
+  treatment_name <- resolve_col(data, rlang::enquo(treatment), "treatment")
+  YA <- data[[outcome_name]]
+  A <- data[[treatment_name]]
   mu0 <- data[[".mu0_hat"]]
   mu1 <- data[[".mu1_hat"]]
   pi <- data[[".pi_hat"]]
   data$.pseudo_outcome <- pseudo_outcome_factory(type)(A, YA, pi, mu1, mu0)
-  attr(data, "treatment") <- rlang::as_name(treatment)
-  attr(data, "outcome") <- rlang::as_name(outcome)
+  attr(data, "treatment") <- treatment_name
+  attr(data, "outcome") <- outcome_name
   data
 }
 

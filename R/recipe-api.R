@@ -49,8 +49,8 @@
 #'    add_effect_model("SL.glmnet", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) |>
 #'    add_effect_model("SL.glmnet.interaction", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) |>
 #'    add_effect_diagnostic("RROC") |>
-#'    add_moderator("Stratified", x2, x3) |>
-#'    add_moderator("KernelSmooth", x1, x4, x5) |>
+#'    add_moderator("Stratified", "x2", "x3") |>
+#'    add_moderator("KernelSmooth", "x1", "x4", "x5") |>
 #'    add_vimp(sample_splitting = FALSE) -> hte_cfg
 #' @return `HTE_cfg` object
 #' @export
@@ -277,7 +277,10 @@ add_effect_diagnostic <- function(hte_cfg, diag) {
 #' @param model_type Character indicating the model type for these moderators.
 #' Currently two model types are supported: `"Stratified"` for discrete moderators
 #' and `"KernelSmooth"` for continuous ones.
-#' @param ... The (unquoted) names of the moderator variables.
+#' @param ... Names of the moderator variables, as strings or character vectors
+#' (e.g. `"x1", "x2"` or `c("x1", "x2")`). Unquoted names are deprecated. Moderators are only
+#' recorded by name here (there is no data to select from), so selection helpers such as
+#' `starts_with()` cannot be used.
 #' @param .model_arguments A named list from argument name to value to pass into the
 #' constructor for the model. See `Stratified_cfg` and `KernelSmooth_cfg` for more details.
 #' @note For moderators with many levels and limited sample per level, estimates may be noisy.
@@ -286,11 +289,13 @@ add_effect_diagnostic <- function(hte_cfg, diag) {
 #' @examplesIf rlang::is_installed("nprobust")
 #' library("dplyr")
 #' basic_config() |>
-#'    add_moderator("Stratified", x2, x3) |>
-#'    add_moderator("KernelSmooth", x1, x4, x5) -> hte_cfg
+#'    add_moderator("Stratified", "x2", "x3") |>
+#'    add_moderator("KernelSmooth", "x1", "x4", "x5") -> hte_cfg
 #' @export
 add_moderator <- function(hte_cfg, model_type, ..., .model_arguments = NULL) {
-  moderators <- rlang::enexprs(...)
+  moderator_names <- moderator_names(
+    rlang::enquos(...), env = rlang::current_env(), user_env = rlang::caller_env()
+  )
 
   discrete <- tolower(model_type) == "stratified"
   if (discrete) {
@@ -302,8 +307,7 @@ add_moderator <- function(hte_cfg, model_type, ..., .model_arguments = NULL) {
   }
 
   qoi_list <- rlang::list2()
-  for (moderator in moderators) {
-    mod_name <- rlang::as_name(moderator)
+  for (mod_name in moderator_names) {
     if (discrete) {
       qoi_list[[mod_name]] <- model_cls$new(covariate = mod_name)
     } else {
@@ -320,6 +324,42 @@ add_moderator <- function(hte_cfg, model_type, ..., .model_arguments = NULL) {
     }
   }
   invisible(hte_cfg)
+}
+
+#' Names of moderators given to `add_moderator`
+#'
+#' Moderators are given as character vectors of column names. Unquoted names
+#' are deprecated: a bare symbol which does not evaluate to a character vector
+#' is taken to be the name of a column, with a deprecation warning.
+#' @param quos List of quosures.
+#' @param env,user_env Environments of `add_moderator` and of its caller.
+#' @return Character vector of moderator names.
+#' @noRd
+#' @keywords internal
+moderator_names <- function(quos, env = rlang::caller_env(), user_env = rlang::caller_env(2)) {
+  nms <- lapply(quos, function(quo) {
+    value <- tryCatch(rlang::eval_tidy(quo), error = function(e) e)
+    if (rlang::quo_is_symbol(quo) && !is.character(value)) {
+      name <- rlang::as_name(quo)
+      lifecycle::deprecate_warn(
+        "1.1.0",
+        I("Passing unquoted moderator names to `add_moderator()`"),
+        details = paste0(
+          "Please use strings instead, e.g. `add_moderator(hte_cfg, \"Stratified\", \"",
+          name, "\")`."
+        ),
+        env = env,
+        user_env = user_env
+      )
+      return(name)
+    }
+    if (inherits(value, "error")) rlang::cnd_signal(value)
+    if (!is.character(value) || anyNA(value)) {
+      abort_config("Moderators must be given as character vectors of column names.")
+    }
+    value
+  })
+  unique(unlist(nms, use.names = FALSE))
 }
 
 #' Adds variable importance information

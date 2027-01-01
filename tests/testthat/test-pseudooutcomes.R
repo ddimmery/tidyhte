@@ -126,3 +126,39 @@ test_that("Construct Plugin Pseudo-outcomes", {
   )
   checkmate::expect_data_frame(data4)
 })
+
+test_that("Accepts all_of(), strings and the .data pronoun (#13)", {
+  expected <- construct_pseudo_outcomes(
+    E$data3, {{ outcome_variable }}, {{ treatment_variable }}
+  )
+  outcome_str <- "y"
+  treatment_str <- "a"
+
+  selected <- construct_pseudo_outcomes(
+    E$data3, dplyr::all_of(outcome_str), dplyr::all_of(treatment_str)
+  )
+  expect_equal(selected$.pseudo_outcome, expected$.pseudo_outcome)
+  expect_identical(attr(selected, "outcome"), "y")
+  expect_identical(attr(selected, "treatment"), "a")
+
+  string <- construct_pseudo_outcomes(E$data3, "y", "a")
+  expect_equal(string$.pseudo_outcome, expected$.pseudo_outcome)
+  expect_identical(attr(string, "outcome"), "y")
+
+  # Deprecated by tidyselect in favour of `all_of()`, but still supported.
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  pronoun <- construct_pseudo_outcomes(
+    E$data3, .data[[outcome_str]], .data[[treatment_str]]
+  )
+  expect_equal(pronoun$.pseudo_outcome, expected$.pseudo_outcome)
+  expect_identical(attr(pronoun, "outcome"), "y")
+})
+
+test_that("Errors when outcome is not a single column", {
+  expect_error(
+    construct_pseudo_outcomes(E$data3, c(y, x1), a),
+    "`outcome` must select exactly one column",
+    class = "tidyhte_error_data"
+  )
+  expect_error(construct_pseudo_outcomes(E$data3, not_a_column, a), "not_a_column")
+})

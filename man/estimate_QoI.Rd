@@ -10,7 +10,8 @@ estimate_QoI(data, ...)
 \item{data}{data frame (already prepared with \code{attach_config}, \code{make_splits},
 \code{produce_plugin_estimates} and \code{construct_pseudo_outcomes})}
 
-\item{...}{Unquoted names of moderators to calculate QoIs for.}
+\item{...}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> Moderators to calculate QoIs for.
+See the "Selecting columns" section of \code{\link[=produce_plugin_estimates]{produce_plugin_estimates()}}.}
 }
 \description{
 \code{estimate_QoI} takes a dataframe already prepared with split IDs,

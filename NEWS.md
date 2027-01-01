@@ -1,5 +1,22 @@
 # tidyhte (current)
 
+* Columns are now chosen by tidy selection, as in `dplyr::select()`, in every user-facing
+  function: `make_splits()`, `produce_plugin_estimates()`, `construct_pseudo_outcomes()` and
+  `estimate_QoI()` (#13). Bare column names work as before. When column names are held in
+  character vectors, wrap them in `all_of()`, e.g.
+  `produce_plugin_estimates(data, all_of(outcome_name), treatment, all_of(covariate_names))`.
+  Strings and selection helpers such as `starts_with()` are accepted too. Previously the
+  programmatic forms were supported inconsistently: for example `.data[[name]]` worked for the
+  outcome of `produce_plugin_estimates()` but not for its treatment, nor in
+  `construct_pseudo_outcomes()` or `make_splits()`. See the "Selecting columns" section of
+  `?produce_plugin_estimates`.
+* `add_moderator()` now takes the names of moderators as strings or character vectors, e.g.
+  `add_moderator(cfg, "Stratified", "x1", "x2")` or `add_moderator(cfg, "Stratified", mods)`.
+  It only records names (there is no data to select from when a configuration is built), so
+  this matches the rest of the recipe API. Unquoted names, e.g.
+  `add_moderator(cfg, "Stratified", x1)`, are deprecated: they still work, with a warning.
+* Fixed the multi-outcome `foreach` examples in the README, one of which passed an undefined
+  `outcome` variable (#13); they now use `all_of()`.
 * Fixed silently wrong predictions for character (and logical) covariates under cross-fitting
   (#12). Design matrices were built separately for every fold, so a fold lacking a level of a
   covariate was encoded differently from the data the model was fit on, and the predictors

@@ -9,9 +9,12 @@ make_splits(data, identifier, ..., .num_splits)
 \arguments{
 \item{data}{dataframe}
 
-\item{identifier}{Unquoted name of unique identifier column}
+\item{identifier}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> The column holding the unique
+identifier of each unit (or cluster). See the "Selecting columns" section of
+\code{\link[=produce_plugin_estimates]{produce_plugin_estimates()}}.}
 
-\item{...}{variables on which to stratify (requires that \code{quickblock} be installed.)}
+\item{...}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> Variables on which to stratify
+(requires that \code{quickblock} be installed.)}
 
 \item{.num_splits}{number of splits to create. If VIMP is requested in \code{QoI_cfg}, this
 must be an even number.}
