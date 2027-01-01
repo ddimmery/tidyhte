@@ -7,7 +7,7 @@ df <- dplyr::tibble(
   x2 = rnorm(n),
   x3 = factor(sample(4, n, replace = TRUE)),
   w = rexp(n) + 0.1
-) %>% dplyr::mutate(
+) |> dplyr::mutate(
   y = x1 + x2 + as.integer(x3) + rnorm(n),
   a = rbinom(n, 1, plogis(x1))
 )

@@ -21,6 +21,6 @@ This adds a diagnostic to the propensity score.
 }
 \examples{
 library("dplyr")
-basic_config() \%>\%
+basic_config() |>
    add_propensity_diagnostic(c("AUC", "MSE")) -> hte_cfg
 }

@@ -21,6 +21,6 @@ of the propensity score.
 }
 \examples{
 library("dplyr")
-basic_config() \%>\%
+basic_config() |>
    add_known_propensity_score("ps") -> hte_cfg
 }

@@ -39,11 +39,12 @@ Suggests:
     vimp,
     WeightedROC
 Config/testthat/edition: 3
+Depends:
+    R (>= 4.1.0)
 Imports: 
     checkmate,
     dplyr,
     lifecycle,
-    magrittr,
     progress,
     purrr,
     R6,

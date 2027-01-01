@@ -65,12 +65,12 @@ extract_sl_data <- function(data, prediction, field_name) {
       length(attr(data, "SL_coefs")[[SL_model_slot(prediction)]]) > 0
   ) {
     result_list <- attr(data, "SL_coefs")[[SL_model_slot(prediction)]]
-    result <- dplyr::bind_rows(!!!result_list) %>%
-      dplyr::group_by(.data$model_name) %>%
+    result <- dplyr::bind_rows(!!!result_list) |>
+      dplyr::group_by(.data$model_name) |>
       dplyr::summarize(
         estimate = mean(.data[[field_name]]),
         std_error = stats::sd(.data[[field_name]]) / sqrt(dplyr::n())
-      ) %>%
+      ) |>
       dplyr::rename(term = "model_name")
     result
   } else {

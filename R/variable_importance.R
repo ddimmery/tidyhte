@@ -154,7 +154,7 @@ calculate_vimp <- function(full_data, weight_col, pseudo_outcome, ..., .VIMP_cfg
 #' @seealso [calculate_vimp()]
 #' @importFrom progress progress_bar
 #' @importFrom stats lm residuals weighted.mean
-#' @importFrom dplyr select %>% tibble
+#' @importFrom dplyr select tibble
 #' @importFrom rlang enexprs enexpr
 #' @keywords internal
 calculate_linear_vimp <- function(
@@ -174,7 +174,7 @@ calculate_linear_vimp <- function(
   for (moderator in names(data$model_frame)) {
     reduced_mod <- stats::lm(
       ".label ~ .",
-      df %>% dplyr::select(-!!moderator),
+      df |> dplyr::select(-!!moderator),
       weights = data$weights
     )
     r_1 <- stats::residuals(reduced_mod) ^ 2

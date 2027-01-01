@@ -66,10 +66,10 @@ d <- dplyr::tibble(
 test_that("check that stratification on one variable works", {
   skip_if_not_installed("quickblock")
   s_df <- make_splits(d, uid, cov2, .num_splits = 2)
-  result <- s_df %>%
-    dplyr::group_by(cov2) %>%
-    dplyr::summarize(all_splits = all(1:2 %in% .split_id)) %>%
-    dplyr::summarize(all_splits = all(all_splits)) %>%
+  result <- s_df |>
+    dplyr::group_by(cov2) |>
+    dplyr::summarize(all_splits = all(1:2 %in% .split_id)) |>
+    dplyr::summarize(all_splits = all(all_splits)) |>
     unlist()
   expect_true(result)
 })
@@ -77,17 +77,17 @@ test_that("check that stratification on one variable works", {
 test_that("check that stratification on multiple variables works", {
   skip_if_not_installed("quickblock")
   s_df <- make_splits(d, uid, cov1, cov2, .num_splits = 2)
-  result <- s_df %>%
-    dplyr::group_by(cov2) %>%
-    dplyr::summarize(all_splits = all(1:2 %in% .split_id)) %>%
-    dplyr::summarize(all_splits = all(all_splits)) %>%
+  result <- s_df |>
+    dplyr::group_by(cov2) |>
+    dplyr::summarize(all_splits = all(1:2 %in% .split_id)) |>
+    dplyr::summarize(all_splits = all(all_splits)) |>
     unlist()
   expect_true(result)
 
-  result <- s_df %>%
-    dplyr::group_by(cov1) %>%
-    dplyr::summarize(all_splits = all(1:2 %in% .split_id)) %>%
-    dplyr::summarize(all_splits = all(all_splits)) %>%
+  result <- s_df |>
+    dplyr::group_by(cov1) |>
+    dplyr::summarize(all_splits = all(1:2 %in% .split_id)) |>
+    dplyr::summarize(all_splits = all(all_splits)) |>
     unlist()
   expect_true(result)
 })

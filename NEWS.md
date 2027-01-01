@@ -1,5 +1,7 @@
 # tidyhte (current)
 
+* `tidyhte` now uses the native pipe (`|>`) throughout its code, documentation and vignettes, and
+  so requires R >= 4.1.0. `magrittr` is no longer a direct dependency (#11).
 * `SuperLearner` is now an optional dependency (moved from `Imports` to `Suggests`). It is only
   required when a `SuperLearner` ensemble is actually configured or fit, at which point `tidyhte`
   prompts to install it if it is missing (via `rlang::check_installed()`). `vimp` is likewise only

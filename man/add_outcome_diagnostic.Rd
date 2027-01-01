@@ -21,6 +21,6 @@ This adds a diagnostic to the outcome model.
 }
 \examples{
 library("dplyr")
-basic_config() \%>\%
+basic_config() |>
    add_outcome_diagnostic("RROC") -> hte_cfg
 }

@@ -82,7 +82,7 @@ set.seed(100)
 n <- 500
 data <- tibble(
   uid = 1:n
-) %>%
+) |>
   mutate(
     a = rbinom(n, 1, 0.3),
     ps = rep(0.3, n),
@@ -126,18 +126,18 @@ For simplicity, this example simply provides results in one of two ways:
 An additional quantity of interest provided is the variable importance of a learned joint model of conditional effects (over all covariates). The approach implemented is described in Williamson, Gilbert, Carone and Simon (2020).
 
 ```{r recipe}
-hte_cfg <- basic_config() %>%
-  add_known_propensity_score("ps") %>%
-  add_outcome_model("SL.glm.interaction") %>%
-  add_outcome_model("SL.glmnet", alpha = c(0, 1)) %>%
-  add_outcome_model("SL.glmnet.interaction", alpha = c(0, 1)) %>%
-  add_outcome_diagnostic("RROC") %>%
-  add_effect_model("SL.glm.interaction") %>%
-  add_effect_model("SL.glmnet", alpha = c(0, 1)) %>%
-  add_effect_model("SL.glmnet.interaction", alpha = c(0, 1)) %>%
-  add_effect_diagnostic("RROC") %>%
-  add_moderator("Stratified", x2, x3) %>%
-  add_moderator("KernelSmooth", x1, x4, x5) %>%
+hte_cfg <- basic_config() |>
+  add_known_propensity_score("ps") |>
+  add_outcome_model("SL.glm.interaction") |>
+  add_outcome_model("SL.glmnet", alpha = c(0, 1)) |>
+  add_outcome_model("SL.glmnet.interaction", alpha = c(0, 1)) |>
+  add_outcome_diagnostic("RROC") |>
+  add_effect_model("SL.glm.interaction") |>
+  add_effect_model("SL.glmnet", alpha = c(0, 1)) |>
+  add_effect_model("SL.glmnet.interaction", alpha = c(0, 1)) |>
+  add_effect_diagnostic("RROC") |>
+  add_moderator("Stratified", x2, x3) |>
+  add_moderator("KernelSmooth", x1, x4, x5) |>
   add_vimp(sample_splitting = FALSE)
 ```
 
@@ -147,17 +147,17 @@ hte_cfg <- basic_config() %>%
 To actually perform the estimation, the following will be sufficient. Note that the configuration of covariate names at the top of the document makes all of this a little more complex with all the curly-brackets and bangs.
 
 ```{r estimate, message=FALSE}
-prepped_data <- data %>%
-  attach_config(hte_cfg) %>%
-  make_splits(uid, .num_splits = 3) %>%
+prepped_data <- data |>
+  attach_config(hte_cfg) |>
+  make_splits(uid, .num_splits = 3) |>
   produce_plugin_estimates(
     y,
     a,
     x1, x2, x3, x4, x5,
-  ) %>%
+  ) |>
   construct_pseudo_outcomes(y, a)
 
-results <- prepped_data %>%
+results <- prepped_data |>
   estimate_QoI(x1, x2, x3, x4, x5)
 ```
 
@@ -176,8 +176,8 @@ filter(results, grepl("SATE|PATE", estimand))
 ## Plot Ensemble Coefficients
 
 ```{r sl_coef}
-filter(results, grepl("SL coefficient", estimand)) %>%
-  mutate(level = factor(level, levels = c("Control Response", "Treatment Response"))) %>%
+filter(results, grepl("SL coefficient", estimand)) |>
+  mutate(level = factor(level, levels = c("Control Response", "Treatment Response"))) |>
   ggplot(aes(
     x = reorder(term, estimate),
     y = estimate,
@@ -197,10 +197,10 @@ filter(results, grepl("SL coefficient", estimand)) %>%
 
 ## Plot risk for each submodel
 ```{r sl_risk}
-filter(results, grepl("SL risk", estimand)) %>%
+filter(results, grepl("SL risk", estimand)) |>
   mutate(
     level = factor(level, levels = c("Control Response", "Treatment Response", "Effect Surface"))
-  ) %>%
+  ) |>
   ggplot() +
   geom_abline(intercept = 0, slope = 0, linetype = "dashed") +
   geom_pointrange(aes(
@@ -221,10 +221,10 @@ filter(results, grepl("SL risk", estimand)) %>%
 ## Plot Regression ROC Curves
 
 ```{r rroc}
-filter(results, grepl("RROC", estimand)) %>%
+filter(results, grepl("RROC", estimand)) |>
   mutate(
     level = factor(level, levels = c("Control Response", "Treatment Response", "Effect Surface"))
-  ) %>%
+  ) |>
   ggplot() +
   geom_line(
     aes(
@@ -234,7 +234,7 @@ filter(results, grepl("RROC", estimand)) %>%
   ) +
   geom_point(
     aes(x = value, y = estimate),
-    data = filter(results, grepl("RROC", estimand)) %>% group_by(level) %>% slice_head(n = 1)
+    data = filter(results, grepl("RROC", estimand)) |> group_by(level) |> slice_head(n = 1)
   ) +
   expand_limits(y = 0) +
   scale_x_continuous("Over-estimation") +

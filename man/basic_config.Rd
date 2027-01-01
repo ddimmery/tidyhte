@@ -49,18 +49,18 @@ analysis starts and, if unavailable, skipped with a message.
 basic_config()
 \dontshow{if (rlang::is_installed(c("SuperLearner", "nprobust", "vimp", "quadprog"))) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library("dplyr")
-basic_config() \%>\%
-   add_known_propensity_score("ps") \%>\%
-   add_outcome_model("SL.glm.interaction") \%>\%
-   add_outcome_model("SL.glmnet", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) \%>\%
-   add_outcome_model("SL.glmnet.interaction", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) \%>\%
-   add_outcome_diagnostic("RROC") \%>\%
-   add_effect_model("SL.glm.interaction") \%>\%
-   add_effect_model("SL.glmnet", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) \%>\%
-   add_effect_model("SL.glmnet.interaction", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) \%>\%
-   add_effect_diagnostic("RROC") \%>\%
-   add_moderator("Stratified", x2, x3) \%>\%
-   add_moderator("KernelSmooth", x1, x4, x5) \%>\%
+basic_config() |>
+   add_known_propensity_score("ps") |>
+   add_outcome_model("SL.glm.interaction") |>
+   add_outcome_model("SL.glmnet", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) |>
+   add_outcome_model("SL.glmnet.interaction", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) |>
+   add_outcome_diagnostic("RROC") |>
+   add_effect_model("SL.glm.interaction") |>
+   add_effect_model("SL.glmnet", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) |>
+   add_effect_model("SL.glmnet.interaction", alpha = c(0.05, 0.15, 0.2, 0.25, 0.5, 0.75)) |>
+   add_effect_diagnostic("RROC") |>
+   add_moderator("Stratified", x2, x3) |>
+   add_moderator("KernelSmooth", x1, x4, x5) |>
    add_vimp(sample_splitting = FALSE) -> hte_cfg
 \dontshow{\}) # examplesIf}
 }
