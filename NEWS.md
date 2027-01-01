@@ -1,5 +1,14 @@
 # tidyhte (current)
 
+* Fixed silently wrong predictions for character (and logical) covariates under cross-fitting
+  (#12). Design matrices were built separately for every fold, so a fold lacking a level of a
+  covariate was encoded differently from the data the model was fit on, and the predictors
+  zero-filled the difference. Categorical covariates are now encoded once, with the levels found
+  in the full data, for every training, held-out and PCATE counterfactual data set.
+  `Model_data$new()` gains a `.xlev` argument (and an `xlevels` field) for this, and predicting
+  from features which do not match those a model was fit on is now an error. This also fixes the
+  "contrasts can be applied only to factors with 2 or more levels" error for PCATEs of character
+  moderators.
 * `tidyhte` now uses the native pipe (`|>`) throughout its code, documentation and vignettes, and
   so requires R >= 4.1.0. `magrittr` is no longer a direct dependency (#11).
 * `SuperLearner` is now an optional dependency (moved from `Imports` to `Suggests`). It is only

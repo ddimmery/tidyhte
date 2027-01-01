@@ -42,6 +42,9 @@ data <- Model_data$new(df, y, x1, x2, x3)
 \item{\code{features}}{The matrix representation of the data to be used for model fitting.
 Constructed using \code{stats::model.matrix}.}
 
+\item{\code{xlevels}}{A named list of the levels used to encode each categorical
+(character, logical or factor) feature in \code{features}.}
+
 \item{\code{model_frame}}{The data-frame representation of the data as constructed by
 \code{stats::model.frame}.}
 
@@ -69,7 +72,7 @@ Constructed using \code{stats::model.matrix}.}
 \subsection{Method \code{new()}}{
 Creates an R6 object to represent data to be used in a prediction model.
 \subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{Model_data$new(data, label_col, ..., .weight_col = NULL)}\if{html}{\out{</div>}}
+\if{html}{\out{<div class="r">}}\preformatted{Model_data$new(data, label_col, ..., .weight_col = NULL, .xlev = NULL)}\if{html}{\out{</div>}}
 }
 
 \subsection{Arguments}{
@@ -84,6 +87,12 @@ supervised learning models.}
 
 \item{\code{.weight_col}}{The unquoted name of the column to use as case-weights
 in subsequent models.}
+
+\item{\code{.xlev}}{An optional named list giving the levels of categorical features, as
+stored in the \code{xlevels} field of another \code{Model_data}. Supply the levels of the full
+dataset when \code{data} is a subset of it (e.g. a cross-fitting fold), so that every
+subset is encoded with the same columns. Features without an entry use the levels
+found in \code{data}.}
 }
 \if{html}{\out{</div>}}
 }

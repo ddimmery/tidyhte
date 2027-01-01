@@ -197,6 +197,8 @@ produce_plugin_estimates <- function(data, outcome, treatment, ..., .weights = N
   check_hte_cfg_requirements(.HTE_cfg)
   data$.row_id <- seq_len(nrow(data))
   ok_data <- listwise_deletion(data, {{ outcome }}, {{ treatment }}, !!!dots)
+  # Levels come from the full data so that every fold is encoded identically.
+  xlev <- feature_levels(dplyr::select(ok_data, !!!dots))
   num_splits <- attr(data, "num_splits")
   pi_hat <- rep(NA_real_, nrow(ok_data))
   mu0_hat <- rep(NA_real_, nrow(ok_data))
@@ -217,7 +219,7 @@ produce_plugin_estimates <- function(data, outcome, treatment, ..., .weights = N
     folds <- split_data(ok_data, split_id)
     a_model <- fit_plugin_A(
       folds$train, {{ .weights }}, {{ treatment }}, !!!dots,
-      .Model_cfg = .HTE_cfg$treatment
+      .Model_cfg = .HTE_cfg$treatment, .xlev = xlev
     )
     if (.HTE_cfg$treatment$model_class == "SL") {
       SL_coef <- dplyr::tibble(
@@ -230,7 +232,7 @@ produce_plugin_estimates <- function(data, outcome, treatment, ..., .weights = N
     }
     y_model <- fit_plugin_Y(
       folds$train, {{ .weights }}, {{ outcome }}, {{ treatment }}, !!!dots,
-      .Model_cfg = .HTE_cfg$outcome
+      .Model_cfg = .HTE_cfg$outcome, .xlev = xlev
     )
     if (.HTE_cfg$outcome$model_class == "SL") {
       SL_coef <- dplyr::tibble(
@@ -252,11 +254,11 @@ produce_plugin_estimates <- function(data, outcome, treatment, ..., .weights = N
       cov <- rlang::sym(.HTE_cfg$treatment$covariate_name)
       dots <- c(dots, cov)
     }
-    pred_data <- Model_data$new(folds$holdout, NULL, !!!dots)
+    pred_data <- Model_data$new(folds$holdout, NULL, !!!dots, .xlev = xlev)
     pi_hat[folds$in_holdout] <- a_model$pi$predict(pred_data)$estimate
     if (.HTE_cfg$treatment$model_class == "known") {
       dots <- rlang::enexprs(...)
-      pred_data <- Model_data$new(folds$holdout, NULL, !!!dots)
+      pred_data <- Model_data$new(folds$holdout, NULL, !!!dots, .xlev = xlev)
     }
     mu1_hat[folds$in_holdout] <- y_model$mu1$predict(pred_data)$estimate
     mu0_hat[folds$in_holdout] <- y_model$mu0$predict(pred_data)$estimate

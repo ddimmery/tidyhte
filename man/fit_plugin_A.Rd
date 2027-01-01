@@ -4,7 +4,7 @@
 \alias{fit_plugin_A}
 \title{Fits a propensity score model using the appropriate settings}
 \usage{
-fit_plugin_A(full_data, weight_col, a_col, ..., .Model_cfg)
+fit_plugin_A(full_data, weight_col, a_col, ..., .Model_cfg, .xlev = NULL)
 }
 \arguments{
 \item{full_data}{The full dataset of interest for the modelling problem.}
@@ -16,6 +16,9 @@ fit_plugin_A(full_data, weight_col, a_col, ..., .Model_cfg)
 \item{...}{The unquoted names of covariates to use in the model.}
 
 \item{.Model_cfg}{A \code{Model_cfg} object configuring the appropriate model type to use.}
+
+\item{.xlev}{A named list of the levels of categorical covariates in the full dataset,
+passed on to \code{Model_data}.}
 }
 \value{
 A list with one element, \code{ps}. This element contains a \code{Predictor} object of
