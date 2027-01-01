@@ -286,6 +286,8 @@ produce_plugin_estimates <- function(data, outcome, treatment, ..., .weights = N
 #' of an experiment, `vignette("experimental_analysis")` for an observational study, or
 #' `vignette("methodological_details")` for a deeper dive under the hood.
 #'
+#' Predicted CATEs, when requested, are labelled with each row's identifier in `level`.
+#'
 #' @param data data frame (already prepared with `attach_config`, `make_splits`,
 #' `produce_plugin_estimates` and `construct_pseudo_outcomes`)
 #' @param ... Unquoted names of moderators to calculate QoIs for.
@@ -371,7 +373,7 @@ estimate_QoI <- function(
       .Model_cfg = .HTE_cfg$effect
     )
     data <- fx_mod$data
-    ids <- identifier_name
+    ids <- as.character(data[[identifier_name]])
     fx <- data[[".pseudo_outcome_hat"]]
     if (.QoI_cfg$predictions) {
       result <- dplyr::tibble(

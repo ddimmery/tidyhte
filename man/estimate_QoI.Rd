@@ -21,6 +21,8 @@ quantities of interest (QoIs).
 To see an example analysis, read \code{vignette("experimental_analysis")} in the context
 of an experiment, \code{vignette("experimental_analysis")} for an observational study, or
 \code{vignette("methodological_details")} for a deeper dive under the hood.
+
+Predicted CATEs, when requested, are labelled with each row's identifier in \code{level}.
 }
 \examples{
 \dontshow{if (rlang::is_installed(c("palmerpenguins", "SuperLearner"))) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}

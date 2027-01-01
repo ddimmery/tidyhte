@@ -19,6 +19,9 @@
   is missing, after offering to install it in interactive sessions.
 * `estimate_QoI()` no longer fails when `predictions = TRUE` is set on a `QoI_cfg` without a
   `PCATE_cfg`: the effect model is then fit on the moderators passed to `estimate_QoI()` (#10).
+* The `"Predicted CATE"` rows returned by `estimate_QoI()` now carry each unit's identifier in
+  `level`, rather than the name of the identifier column, so predictions can be matched to units
+  even when listwise deletion drops rows (#19).
 * `add_vimp()` now honours its `linear_only` argument (previously it was silently ignored).
   Non-linear variable importance without a `SuperLearner` effect model is reported as a
   configuration error when `produce_plugin_estimates()` starts, before any model is fit.
