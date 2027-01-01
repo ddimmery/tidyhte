@@ -1,5 +1,30 @@
 # tidyhte (current)
 
+* `SuperLearner` is now an optional dependency (moved from `Imports` to `Suggests`). It is only
+  required when a `SuperLearner` ensemble is actually configured or fit, at which point `tidyhte`
+  prompts to install it if it is missing (via `rlang::check_installed()`). `vimp` is likewise only
+  required when non-linear variable importance is requested.
+* Added `GLM_cfg`, a nuisance-model configuration backed by a single base-R `stats::glm`, which
+  requires no optional packages.
+* **Changed defaults:** the default treatment, outcome and effect models of `basic_config()` and
+  `HTE_cfg$new()` are now `GLM_cfg` (previously a `SuperLearner` ensemble containing only
+  `SL.glm`, which fits the same linear model), whatever packages are installed, so a configuration
+  always describes exactly what is run. A warning is emitted when an analysis fits these default
+  models. `basic_config()` now requests linear-only variable importance and no longer requests
+  `SL_risk`/`SL_coefs` diagnostics up front; adding a learner to a default model with
+  `add_*_model()` turns it into a `SuperLearner` ensemble and requests those diagnostics.
+* Anything that needs `SuperLearner` (adding learners, non-linear variable importance) errors if it
+  is missing, after offering to install it in interactive sessions.
+* `add_vimp()` now honours its `linear_only` argument (previously it was silently ignored).
+  Non-linear variable importance without a `SuperLearner` effect model is reported as a
+  configuration error when `produce_plugin_estimates()` starts, before any model is fit.
+* `add_effect_model()` now upgrades a non-ensemble effect model to an `SLEnsemble_cfg`, matching
+  `add_propensity_score_model()` and `add_outcome_model()`.
+* Diagnostics that cannot be computed (`SL_risk`/`SL_coefs` on non-`SuperLearner` models, `AUC` on
+  non-binary labels, or without `WeightedROC`) are now skipped with a message instead of
+  producing spurious rows of `NA`s in the results.
+* Examples, tests and vignettes now use optional packages conditionally, and CI checks the package
+  with only its hard dependencies installed.
 * Refactored diagnostics calculation.
 * Fixed lint warnings (including switching project to 2-space tabs)
 

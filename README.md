@@ -104,7 +104,9 @@ progression like the following based on your subject-matter expertise:
 
 The SuperLearner ensemble will automatically weight these models. Start
 with 2-3 algorithms and add complexity as needed. See
-`SuperLearner::listWrappers()` for all available options.
+`SuperLearner::listWrappers()` for all available options. Adding any
+`SL.*` learner requires the optional `SuperLearner` package; `tidyhte`
+will offer to install it if it is missing.
 
 # Installation
 
@@ -122,6 +124,34 @@ Or install the development version from [GitHub](https://github.com/):
 devtools::install_github("ddimmery/tidyhte")
 ```
 
+## Optional dependencies
+
+The core estimation pipeline only depends on a small set of tidyverse
+packages. Several features rely on optional packages which are only
+loaded when used; `tidyhte` will prompt you to install them the first
+time they are needed:
+
+- `SuperLearner`: machine learning ensembles for the nuisance models
+  (`SLEnsemble_cfg`, `add_*_model()`). Without it you can still use the
+  default models of `basic_config()`, which are single base-R GLMs
+  (`GLM_cfg`); anything that needs it (adding learners, non-linear
+  variable importance) offers to install it in interactive sessions and
+  errors otherwise.
+- `vimp` and `quadprog`: non-linear variable importance (`add_vimp()`
+  with the default `linear_only = FALSE`).
+- `nprobust`: kernel-smoothed effect surfaces for continuous moderators
+  (`add_moderator("KernelSmooth", ...)`).
+- `quickblock`: stratified cross-validation splits (`make_splits()` with
+  stratification covariates).
+- `WeightedROC`: the `AUC` propensity-score diagnostic.
+- `glmnet`: the `SL.glmnet` and `SL.glmnet.interaction` learners.
+
+To install everything at once:
+
+``` r
+install.packages(c("SuperLearner", "vimp", "quadprog", "nprobust", "quickblock", "WeightedROC", "glmnet"))
+```
+
 # Setting up a configuration
 
 To set up a simple configuration, it’s straightforward to use the Recipe
@@ -136,14 +166,19 @@ library(dplyr)
 hte_cfg <- basic_config() %>%
   add_propensity_score_model("SL.glmnet") %>%
   add_outcome_model("SL.glmnet") %>%
+  add_effect_model("SL.glmnet") %>%
   add_moderator("Stratified", x1, x2) %>%
   add_moderator("KernelSmooth", x3) %>%
   add_vimp(sample_splitting = FALSE)
 ```
 
-The `basic_config` includes a number of defaults: it starts off the
-SuperLearner ensembles for both treatment and outcome with linear models
-(`"SL.glm"`)
+The `basic_config` includes a number of defaults: the treatment, outcome
+and effect models are single base-R GLMs (`GLM_cfg`), whatever packages
+are installed, and a warning is emitted when an analysis fits these
+defaults. Adding a learner (as above) replaces that model with a
+`SuperLearner` ensemble starting from a linear model (`"SL.glm"`).
+Variable importance defaults to the linear-only estimator; `add_vimp()`
+requests the non-linear estimator, which needs an effect-model ensemble.
 
 # Running an Analysis
 

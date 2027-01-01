@@ -5,7 +5,8 @@ on:
   pull_request:
     branches: [main, master]
   schedule:
-    - cron: "0 4 * * *"
+    # Every third day of the month (1st, 4th, ..., 28th, 31st) at 04:00 UTC.
+    - cron: "0 4 */3 * *"
 
 jobs:
   R-CMD-check:
@@ -47,6 +48,48 @@ jobs:
           extra-packages: any::rcmdcheck
           needs: check
           
+      - uses: r-lib/actions/check-r-package@v2
+        with:
+          upload-snapshots: true
+
+  # Check that the package installs, loads, passes its examples, tests and
+  # vignettes with only its hard dependencies (no SuperLearner, vimp, ...).
+  R-CMD-check-hard-deps:
+    runs-on: ubuntu-latest
+    name: ubuntu-latest (release, hard dependencies only)
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+      _R_CHECK_FORCE_SUGGESTS_: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: 'release'
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: '"hard"'
+          extra-packages: any::rcmdcheck, any::testthat, any::knitr, any::rmarkdown
+          # A separate cache namespace: otherwise the cache's restore-key prefix
+          # matches the full-dependency library cached by the other Ubuntu job,
+          # which would bring the optional packages back.
+          cache-version: hard-deps-1
+
+      - name: Confirm optional dependencies are absent
+        run: |
+          stopifnot(
+            !requireNamespace("SuperLearner", quietly = TRUE),
+            !requireNamespace("vimp", quietly = TRUE)
+          )
+        shell: Rscript {0}
+
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true

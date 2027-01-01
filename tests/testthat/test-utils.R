@@ -39,7 +39,8 @@ test_that("soft_require works", {
     class = "rlib_error_package_not_found"
   )
 
-  expect_error(soft_require("SuperLearner"), NA)
+  expect_error(soft_require("rlang"), NA)
+  expect_error(soft_require("rlang", reason = "to run the tests."), NA)
 })
 
 test_that("cluster robust SEs are correct", {

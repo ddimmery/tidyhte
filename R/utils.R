@@ -29,10 +29,10 @@ muffle_messages <- function(expr, ...) {
 #' @noRd
 #' @keywords internal
 #' @importFrom rlang check_installed
-soft_require <- function(package, load = FALSE) {
-  rlang::check_installed(package)
+soft_require <- function(package, load = FALSE, reason = NULL) {
+  rlang::check_installed(package, reason = reason)
   if (load) {
-    try(attachNamespace(package), silent = TRUE)
+    for (pkg in package) try(attachNamespace(pkg), silent = TRUE)
   }
 }
 
@@ -40,6 +40,80 @@ soft_require <- function(package, load = FALSE) {
 #' @keywords internal
 package_present <- function(package) {
   rlang::is_installed(package)
+}
+
+#' @noRd
+#' @keywords internal
+interactive_session <- function() {
+  rlang::is_interactive()
+}
+
+# Session-level state; `declined` records optional packages the user was offered
+# but did not install, so that they are not asked again in the same session.
+.tidyhte_state <- new.env(parent = emptyenv())
+
+#' Forget which optional packages the user declined to install this session.
+#' @noRd
+#' @keywords internal
+reset_install_prompts <- function() {
+  .tidyhte_state$declined <- character()
+  invisible()
+}
+
+#' Offer to install optional packages, returning whether they are all available.
+#'
+#' Unlike `soft_require()`, this never errors. In an interactive session, the
+#' user is offered (once, via `rlang::check_installed()`) to install whichever of
+#' `packages` are missing. Packages that are still missing afterwards (declined,
+#' or the installation failed) are remembered and not offered again during this
+#' session. Outside interactive sessions nobody is asked. Availability is checked
+#' again after installing rather than trusting that the installation succeeded.
+#' @param packages Character vector of package names.
+#' @param reason Passed to `rlang::check_installed()`; should start with "to".
+#' @return `TRUE` if every package in `packages` is installed afterwards.
+#' @noRd
+#' @keywords internal
+offer_install <- function(packages, reason = NULL) {
+  present <- function(pkgs) vapply(pkgs, package_present, logical(1), USE.NAMES = FALSE)
+  missing <- packages[!present(packages)]
+  if (length(missing) == 0) return(TRUE)
+  declined <- .tidyhte_state$declined
+  if (is.null(declined)) declined <- character()
+  to_offer <- setdiff(missing, declined)
+  if (length(to_offer) > 0 && interactive_session()) {
+    tryCatch(soft_require(to_offer, reason = reason), error = function(e) NULL)
+    .tidyhte_state$declined <- union(declined, to_offer[!present(to_offer)])
+  }
+  all(present(packages))
+}
+
+#' Warn that default (simple GLM) nuisance models are about to be fit.
+#' @param models Names of the models that are the default `GLM_cfg`.
+#' @noRd
+#' @keywords internal
+warn_default_models <- function(models) {
+  if (length(models) == 0) return(invisible(NULL))
+  rlang::warn(
+    c(
+      paste0(
+        "The ", paste0("`", models, "`", collapse = ", "),
+        " model", if (length(models) > 1) "s are" else " is",
+        " the default: a single base-R GLM (`GLM_cfg`)."
+      ),
+      "!" = "A single GLM is not a flexible model; results rely on it being correctly specified.",
+      "i" = paste0(
+        "Add learners with `add_propensity_score_model()`, `add_outcome_model()` or ",
+        "`add_effect_model()` to use a SuperLearner ensemble",
+        if (package_present("SuperLearner")) {
+          "."
+        } else {
+          " (requires `install.packages(\"SuperLearner\")`)."
+        }
+      )
+    ),
+    class = "tidyhte_warning_default_model"
+  )
+  invisible(NULL)
 }
 
 #' @noRd
