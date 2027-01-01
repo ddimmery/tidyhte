@@ -57,8 +57,10 @@
 <url><loc>https://ddimmery.github.io/tidyhte/reference/check_splits.html</loc></url>
 <url><loc>https://ddimmery.github.io/tidyhte/reference/check_weights.html</loc></url>
 <url><loc>https://ddimmery.github.io/tidyhte/reference/construct_pseudo_outcomes.html</loc></url>
+<url><loc>https://ddimmery.github.io/tidyhte/reference/encode_features.html</loc></url>
 <url><loc>https://ddimmery.github.io/tidyhte/reference/estimate_QoI.html</loc></url>
 <url><loc>https://ddimmery.github.io/tidyhte/reference/estimate_diagnostic.html</loc></url>
+<url><loc>https://ddimmery.github.io/tidyhte/reference/feature_levels.html</loc></url>
 <url><loc>https://ddimmery.github.io/tidyhte/reference/fit_effect.html</loc></url>
 <url><loc>https://ddimmery.github.io/tidyhte/reference/fit_fx_predictor.html</loc></url>
 <url><loc>https://ddimmery.github.io/tidyhte/reference/fit_plugin.html</loc></url>

@@ -77,7 +77,7 @@ resulting estimates in a standardized format.</p>
     </div>
 
     <div id="ref-usage">
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">fit_plugin</span><span class="op">(</span><span class="va">full_data</span>, <span class="va">weight_col</span>, <span class="va">outcome_col</span>, <span class="va">...</span>, <span class="va">.Model_cfg</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">fit_plugin</span><span class="op">(</span><span class="va">full_data</span>, <span class="va">weight_col</span>, <span class="va">outcome_col</span>, <span class="va">...</span>, <span class="va">.Model_cfg</span>, .xlev <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div id="arguments">
@@ -103,6 +103,11 @@ learning problem.</p></dd>
 
 <dt id="arg--model-cfg">.Model_cfg<a class="anchor" aria-label="anchor" href="#arg--model-cfg"></a></dt>
 <dd><p>A <code>Model_cfg</code> object configuring the appropriate model type to use.</p></dd>
+
+
+<dt id="arg--xlev">.xlev<a class="anchor" aria-label="anchor" href="#arg--xlev"></a></dt>
+<dd><p>A named list of the levels of categorical covariates in the full dataset,
+passed on to <code>Model_data</code>.</p></dd>
 
 </dl></div>
     <div id="value">
