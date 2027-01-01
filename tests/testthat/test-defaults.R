@@ -252,12 +252,38 @@ test_that("predictions can be requested without a PCATE config", {
   # The true CATE is 1 + 0.5 * x1, so predictions should track x1.
   expect_gt(cor(preds$estimate, data$x1), 0.5)
 
+  # Each prediction is labelled with its unit's identifier.
+  expect_identical(preds$level, as.character(data$uid))
+
   # With no moderators at all there is nothing to fit the effect model on.
   expect_error(
     suppressMessages(estimate_QoI(d)),
     "require covariates for the effect model",
     class = "tidyhte_error_config"
   )
+})
+
+test_that("predictions carry unit identifiers through listwise deletion", {
+  mock_no_suggests()
+  cfg <- basic_config() |> remove_vimp()
+  cfg$qoi$predictions <- TRUE
+
+  # Non-sequential ids, so that they cannot be confused with row positions.
+  data_ids <- dplyr::mutate(data, uid = paste0("unit-", rev(uid)))
+  d <- attach_config(data_ids, cfg) |> make_splits(uid, .num_splits = 4)
+  d <- suppressWarnings(produce_plugin_estimates(d, y, a, x1, x2, x3))
+  d <- construct_pseudo_outcomes(d, y, a)
+  # A moderator missing for some units drops them from estimation.
+  dropped <- c(3, 57, 211)
+  d$x1[dropped] <- NA
+  expect_message(result <- estimate_QoI(d, x1, x2), "listwise deletion")
+  preds <- dplyr::filter(result, estimand == "Predicted CATE")
+  expect_identical(preds$level, d$uid[-dropped])
+
+  # Joined back by id, predictions track the true CATE (1 + 0.5 * x1) of their unit.
+  joined <- dplyr::inner_join(preds, data_ids, by = c("level" = "uid"))
+  expect_equal(nrow(joined), n - length(dropped))
+  expect_gt(cor(joined$estimate, joined$x1), 0.5)
 })
 
 test_that("with a known propensity score only the other default models are reported", {
